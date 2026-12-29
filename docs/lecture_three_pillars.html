@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Three Pillars: Frequentist Statistics, Bayesian Inference, and Statistical Mechanics</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], packages: {'[+]': ['cancel']} },
+  loader: { load: ['[tex]/cancel'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root { --primary: #1a5276; --secondary: #2e86c1; --accent: #d4ac0d; --bg: #fafcfe; --card: #ffffff; --text: #1c2833; --light: #eaf2f8; --freq: #8e44ad; --bayes: #2e86c1; --sm: #c0392b; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.header { background: linear-gradient(135deg, var(--primary) 0%, #1a3c5e 50%, var(--sm) 100%); color: white; padding: 60px 40px; text-align: center; }
+.header h1 { font-size: 2.2em; margin-bottom: 10px; }
+.header .subtitle { font-size: 1.1em; opacity: 0.9; font-style: italic; }
+.header .author { margin-top: 15px; font-size: 0.95em; opacity: 0.8; }
+nav { background: #1c2833; padding: 15px 30px; position: sticky; top: 0; z-index: 100; overflow-x: auto; white-space: nowrap; }
+nav a { color: #aed6f1; text-decoration: none; margin-right: 18px; font-size: 0.85em; display: inline-block; }
+nav a:hover { color: #f9e79f; }
+.container { max-width: 900px; margin: 0 auto; padding: 30px 25px; }
+h2 { color: var(--primary); border-bottom: 3px solid var(--secondary); padding-bottom: 8px; margin: 40px 0 20px; font-size: 1.6em; }
+h3 { color: var(--secondary); margin: 25px 0 12px; font-size: 1.25em; }
+h4 { color: #2c3e50; margin: 18px 0 8px; font-size: 1.1em; }
+p { margin: 10px 0; text-align: justify; }
+.definition { background: var(--light); border-left: 4px solid var(--secondary); padding: 15px 20px; margin: 15px 0; border-radius: 0 6px 6px 0; }
+.theorem { background: #fef9e7; border-left: 4px solid var(--accent); padding: 15px 20px; margin: 15px 0; border-radius: 0 6px 6px 0; }
+.example { background: #f4ecf7; border-left: 4px solid var(--freq); padding: 15px 20px; margin: 15px 0; border-radius: 0 6px 6px 0; }
+.derivation { background: #fdedec; border-left: 4px solid var(--sm); padding: 15px 20px; margin: 15px 0; border-radius: 0 6px 6px 0; }
+.remark { background: #e8f8f5; border-left: 4px solid #1abc9c; padding: 12px 18px; margin: 12px 0; border-radius: 0 6px 6px 0; font-style: italic; }
+.dictionary { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.92em; }
+.dictionary th { background: var(--primary); color: white; padding: 10px 12px; text-align: left; }
+.dictionary td { padding: 8px 12px; border-bottom: 1px solid #d5dbdb; }
+.dictionary tr:nth-child(even) { background: #f8f9f9; }
+.freq-col { color: var(--freq); font-weight: bold; }
+.bayes-col { color: var(--bayes); font-weight: bold; }
+.sm-col { color: var(--sm); font-weight: bold; }
+canvas { display: block; margin: 15px auto; border: 1px solid #d5dbdb; border-radius: 6px; background: white; }
+.canvas-controls { text-align: center; margin: 8px 0; }
+.canvas-controls button, .canvas-controls select { padding: 6px 14px; margin: 3px; border: 1px solid var(--secondary); border-radius: 4px; background: white; color: var(--secondary); cursor: pointer; font-size: 0.85em; }
+.canvas-controls button:hover { background: var(--secondary); color: white; }
+.canvas-controls button.active { background: var(--secondary); color: white; }
+ol, ul { margin: 10px 0 10px 25px; }
+li { margin: 5px 0; }
+.footnote { font-size: 0.85em; color: #566573; margin-top: 5px; }
+.section-tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.75em; font-weight: bold; color: white; margin-right: 6px; vertical-align: middle; }
+.tag-freq { background: var(--freq); }
+.tag-bayes { background: var(--bayes); }
+.tag-sm { background: var(--sm); }
+.tag-all { background: linear-gradient(90deg, var(--freq), var(--bayes), var(--sm)); }
+/* Page navigation */
+.page { display: none; }
+.page.active { display: block; }
+.page-nav { display: none; }
+nav a.active-nav { color: #f9e79f; font-weight: bold; }
+#fixed-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1c2833; padding: 10px 30px; display: flex; justify-content: space-between; align-items: center; z-index: 200; box-shadow: 0 -2px 8px rgba(0,0,0,0.2); }
+#fixed-nav button { padding: 8px 24px; border: 2px solid var(--secondary); border-radius: 6px; background: transparent; color: #aed6f1; cursor: pointer; font-size: 0.95em; font-family: Georgia, serif; transition: all 0.2s; }
+#fixed-nav button:hover { background: var(--secondary); color: white; }
+#fixed-nav button:disabled { opacity: 0.3; cursor: default; }
+#fixed-nav button:disabled:hover { background: transparent; color: #aed6f1; }
+#fixed-nav .page-info { font-size: 0.9em; color: #aed6f1; }
+.container { padding-bottom: 70px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>The Three Pillars</h1>
+<div class="subtitle">Frequentist Statistics, Bayesian Inference, and Statistical Mechanics:<br>A Unified Mathematical Framework</div>
+<div class="author">Lecture Notes for Cosmological Data Analysis<br>Dipak Munshi &mdash; 2027</div>
+</div>
+
+<nav>
+<a href="#ch1">1. Introduction</a>
+<a href="#ch2">2. Frequentist</a>
+<a href="#ch3">3. Bayesian</a>
+<a href="#ch4">4. Stat Mech</a>
+<a href="#ch5">5. The Dictionary</a>
+<a href="#ch6">6. Fisher = Susceptibility</a>
+<a href="#ch7">7. Free Energy</a>
+<a href="#ch8">8. Phase Transitions</a>
+<a href="#ch9">9. Maximum Entropy</a>
+<a href="#ch10">10. Worked Examples</a>
+<a href="#ch11">11. Cosmology</a>
+<a href="#ch13">12. LDP Density</a>
+<a href="#ch14">13. 2D Visualisation</a>
+<a href="#ch15">14. Finance+Weather</a>
+<a href="#ch16">15. Nonlinear</a>
+<a href="#ch17">16. Summary</a>
+<a href="#appA">A. Large Deviations</a>
+<a href="#appB">B. Sanov</a>
+<a href="#appC">C. Cramér</a>
+<a href="#appD">D. Varadhan</a>
+<a href="#appE">E. Rate Functions</a>
+</nav>
+
+<div class="container">
+
+<div class="page active" id="page-0">
+<h2 id="ch1">1. Introduction: Why Three Pillars?</h2>
+
+<p>Three frameworks — <span class="section-tag tag-freq">Frequentist Statistics</span> <span class="section-tag tag-bayes">Bayesian Inference</span> <span class="section-tag tag-sm">Statistical Mechanics</span> — are usually taught as separate subjects. Frequentist statistics belongs to the mathematics department, Bayesian inference to the data science programme, and statistical mechanics to the physics department. Yet they share the same core mathematics, and understanding the connections between them deepens one's grasp of all three.</p>
+
+<p>The central claim of these notes is that the three frameworks are <em>different physical interpretations of the same variational principle</em>:</p>
+
+<div class="theorem">
+<strong>Unifying Principle.</strong> All three frameworks solve the same problem: find the probability distribution $p$ that extremises an entropy functional subject to constraints from observed data.
+$$\text{Extremise}\quad H[p] = -\sum_i p_i \ln p_i \quad\text{subject to constraints from data.}$$
+The frameworks differ in what they regard as random, what they condition on, and how they interpret the result.
+</div>
+
+<canvas id="canvasTriangle" width="700" height="400"></canvas>
+<script>
+(function(){
+const c = document.getElementById('canvasTriangle');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+// Three pillars triangle
+const cx = W/2, cy = H/2 + 20;
+const R = 140;
+const pts = [
+    { x: cx, y: cy - R - 20, label: 'Statistical\nMechanics', color: '#c0392b', sub: 'S = -k_B Σ pᵢ ln pᵢ' },
+    { x: cx - R*1.1, y: cy + R*0.7, label: 'Frequentist\nStatistics', color: '#8e44ad', sub: 'Large Deviations\nRate Functions' },
+    { x: cx + R*1.1, y: cy + R*0.7, label: 'Bayesian\nInference', color: '#2e86c1', sub: 'p(θ|d) ∝ L(d|θ)π(θ)' }
+];
+
+// Draw connecting lines with labels
+ctx.lineWidth = 2;
+const edges = [
+    { from: 0, to: 1, label: 'Sanov\'s Theorem', color: '#7d3c98' },
+    { from: 0, to: 2, label: 'Jaynes (1957)', color: '#a93226' },
+    { from: 1, to: 2, label: 'Bernstein-von Mises', color: '#2874a6' }
+];
+
+edges.forEach(e => {
+    const p1 = pts[e.from], p2 = pts[e.to];
+    ctx.strokeStyle = e.color;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    ctx.setLineDash([]);
+    // Label
+    const mx = (p1.x + p2.x)/2, my = (p1.y + p2.y)/2;
+    ctx.fillStyle = e.color;
+    ctx.font = 'italic 11px Georgia';
+    ctx.textAlign = 'center';
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const nx = -dy/Math.sqrt(dx*dx+dy*dy)*15, ny = dx/Math.sqrt(dx*dx+dy*dy)*15;
+    ctx.fillText(e.label, mx + nx, my + ny);
+});
+
+// Draw nodes
+pts.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 50, 0, 2*Math.PI); ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    const lines = p.label.split('\n');
+    lines.forEach((l,i) => ctx.fillText(l, p.x, p.y - 6 + i*16));
+    // Sub-label
+    ctx.fillStyle = '#555';
+    ctx.font = '10px Georgia';
+    const sublines = p.sub.split('\n');
+    sublines.forEach((l,i) => ctx.fillText(l, p.x, p.y + 60 + i*14));
+});
+
+// Central label
+ctx.fillStyle = var_primary = '#1a5276';
+ctx.font = 'bold 14px Georgia';
+ctx.textAlign = 'center';
+ctx.fillText('H[p] = -Σ pᵢ ln pᵢ', cx, cy + 5);
+ctx.font = '11px Georgia';
+ctx.fillText('Entropy', cx, cy + 22);
+})();
+</script>
+
+<p>The roadmap for these notes:</p>
+<ol>
+<li><strong>Chapters 2–4:</strong> Establish each framework on its own terms, with careful nomenclature.</li>
+<li><strong>Chapters 5–9:</strong> Build the three-way dictionary: Fisher information = susceptibility = Cramér-Rao, free energy = evidence = rate function, phase transitions = model selection = hypothesis testing.</li>
+<li><strong>Chapters 10–11:</strong> Worked examples and cosmological applications.</li>
+<li><strong>Appendices A–E:</strong> Large deviation theory from scratch — the frequentist bridge to statistical mechanics that remains underappreciated in cosmology.</li>
+</ol>
+
+<div class="page-nav"><button disabled>&larr; Previous</button><span class="page-info">Page 1 of 17</span><button onclick="goPage(1)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-1">
+<h2 id="ch2">2. <span class="section-tag tag-freq">Frequentist Statistics</span></h2>
+
+<h3>2.1 The Frequentist Worldview</h3>
+
+<p>In the frequentist framework, probability is defined as a <em>long-run frequency</em>. The statement $P(X=x) = p$ means that if we repeat the experiment many times, the fraction of outcomes equal to $x$ converges to $p$. Parameters $\theta$ are <em>fixed but unknown</em> constants — they do not have probability distributions.</p>
+
+<div class="definition">
+<strong>Key Nomenclature:</strong>
+<ul>
+<li><strong>Statistic:</strong> A function $T(\mathbf{x})$ of the data $\mathbf{x} = (x_1, \ldots, x_n)$. It is a random variable because the data are random.</li>
+<li><strong>Estimator:</strong> A statistic $\hat\theta(\mathbf{x})$ used to estimate a parameter $\theta$.</li>
+<li><strong>Sampling distribution:</strong> The distribution of $\hat\theta$ over repeated experiments, with $\theta$ fixed.</li>
+<li><strong>Bias:</strong> $b(\hat\theta) = \mathbb{E}[\hat\theta] - \theta$. An estimator is unbiased if $b = 0$.</li>
+<li><strong>Consistency:</strong> $\hat\theta_n \xrightarrow{p} \theta$ as $n \to \infty$.</li>
+<li><strong>Efficiency:</strong> An unbiased estimator achieving the Cramér-Rao bound.</li>
+</ul>
+</div>
+
+<h3>2.2 Maximum Likelihood Estimation</h3>
+
+<p>Given data $\mathbf{x} = (x_1, \ldots, x_n)$ drawn i.i.d. from $f(x|\theta)$, the likelihood function is:</p>
+
+$$L(\theta|\mathbf{x}) = \prod_{i=1}^n f(x_i|\theta)$$
+
+<p>The log-likelihood is:</p>
+$$\ell(\theta) = \sum_{i=1}^n \ln f(x_i|\theta)$$
+
+<p>The <strong>maximum likelihood estimator (MLE)</strong> $\hat\theta_{\rm ML}$ maximises $\ell(\theta)$:</p>
+$$\frac{\partial \ell}{\partial \theta}\bigg|_{\hat\theta_{\rm ML}} = 0$$
+
+<div class="example">
+<strong>Example 2.1 (Gaussian mean).</strong> Let $x_1, \ldots, x_n \sim \mathcal{N}(\mu, \sigma^2)$ with $\sigma$ known.
+$$\ell(\mu) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
+$$\frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \quad\Rightarrow\quad \hat\mu_{\rm ML} = \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$$
+The MLE is the sample mean — unbiased, consistent, and efficient.
+</div>
+
+<h3>2.3 Fisher Information</h3>
+
+<p>The <strong>Fisher information</strong> measures how much information a sample carries about $\theta$:</p>
+
+<div class="definition">
+<strong>Definition (Fisher Information).</strong>
+$$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \ln f(X|\theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \ln f(X|\theta)}{\partial \theta^2}\right]$$
+The quantity $s(\theta) = \partial \ln f / \partial \theta$ is called the <strong>score function</strong>. The Fisher information is the variance of the score.
+</div>
+
+<p>For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. This additive property connects directly to extensive quantities in statistical mechanics.</p>
+
+<h3>2.4 The Cramér-Rao Bound</h3>
+
+<div class="theorem">
+<strong>Theorem (Cramér-Rao Inequality).</strong> For any unbiased estimator $\hat\theta$ of $\theta$:
+$$\mathrm{Var}(\hat\theta) \geq \frac{1}{n\,\mathcal{I}(\theta)}$$
+Equality holds if and only if $\hat\theta$ is an <em>efficient estimator</em>.
+</div>
+
+<div class="derivation">
+<strong>Proof.</strong> Consider the score $S = \sum_i \partial \ln f(x_i|\theta)/\partial\theta$. By definition, $\mathbb{E}[S] = 0$ (the score has zero mean). For an unbiased estimator:
+$$\frac{\partial}{\partial\theta}\mathbb{E}[\hat\theta] = 1 = \int \hat\theta \frac{\partial}{\partial\theta}\prod_i f(x_i|\theta)\,d\mathbf{x} = \mathbb{E}[\hat\theta \cdot S]$$
+So $\mathrm{Cov}(\hat\theta, S) = 1$. By the Cauchy-Schwarz inequality:
+$$1 = \mathrm{Cov}(\hat\theta, S)^2 \leq \mathrm{Var}(\hat\theta) \cdot \mathrm{Var}(S) = \mathrm{Var}(\hat\theta) \cdot n\mathcal{I}(\theta)$$
+Hence $\mathrm{Var}(\hat\theta) \geq 1/(n\mathcal{I}(\theta))$. $\square$
+</div>
+
+<div class="example">
+<strong>Example 2.2 (Gaussian Fisher information).</strong> For $X \sim \mathcal{N}(\mu, \sigma^2)$:
+$$\ln f = -\frac{1}{2}\ln(2\pi\sigma^2) - \frac{(x-\mu)^2}{2\sigma^2}$$
+$$\frac{\partial \ln f}{\partial \mu} = \frac{x - \mu}{\sigma^2}, \qquad \mathcal{I}(\mu) = \frac{1}{\sigma^2}$$
+The Cramér-Rao bound gives $\mathrm{Var}(\hat\mu) \geq \sigma^2/n$. The sample mean $\bar{x}$ has variance $\sigma^2/n$ exactly — it saturates the bound and is efficient.
+</div>
+
+<h3>2.5 Hypothesis Testing: Neyman-Pearson</h3>
+
+<p>Frequentist hypothesis testing compares a null hypothesis $H_0: \theta = \theta_0$ against an alternative $H_1: \theta = \theta_1$ using the <strong>likelihood ratio</strong>:</p>
+
+$$\Lambda(\mathbf{x}) = \frac{L(\theta_1|\mathbf{x})}{L(\theta_0|\mathbf{x})} = \prod_{i=1}^n \frac{f(x_i|\theta_1)}{f(x_i|\theta_0)}$$
+
+<div class="theorem">
+<strong>Neyman-Pearson Lemma.</strong> The most powerful test of size $\alpha$ rejects $H_0$ when $\Lambda > c_\alpha$. No other test of the same size has higher power.
+</div>
+
+<p>The log-likelihood ratio $\ln \Lambda = \sum_i \ln[f(x_i|\theta_1)/f(x_i|\theta_0)]$ is a sum of i.i.d. random variables. By the law of large numbers, it converges to the KL divergence — and by large deviation theory (Appendix A), the rate of convergence is controlled by a rate function. This is the frequentist's bridge to statistical mechanics.</p>
+
+<h3>2.6 Confidence Intervals</h3>
+
+<p>A $(1-\alpha)$ <strong>confidence interval</strong> $[a(\mathbf{x}), b(\mathbf{x})]$ satisfies:</p>
+$$P_\theta(\theta \in [a(\mathbf{x}), b(\mathbf{x})]) = 1 - \alpha \quad \text{for all } \theta$$
+
+<p>This is a statement about the <em>procedure</em>, not about $\theta$. Over repeated experiments, $100(1-\alpha)\%$ of the intervals will contain the true $\theta$. Any particular interval either contains $\theta$ or it doesn't — we cannot assign a probability to that event in the frequentist framework.</p>
+
+<div class="page-nav"><button onclick="goPage(0)">&larr; Previous</button><span class="page-info">Page 2 of 17</span><button onclick="goPage(2)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-2">
+<h2 id="ch3">3. <span class="section-tag tag-bayes">Bayesian Inference</span></h2>
+
+<h3>3.1 The Bayesian Worldview</h3>
+
+<p>In the Bayesian framework, probability represents a <em>degree of belief</em>. Parameters $\theta$ are random variables with probability distributions that encode our uncertainty. Data $\mathbf{d}$ update our beliefs through Bayes' theorem:</p>
+
+<div class="definition">
+<strong>Bayes' Theorem.</strong>
+$$\underbrace{p(\theta|\mathbf{d})}_{\text{posterior}} = \frac{\overbrace{p(\mathbf{d}|\theta)}^{\text{likelihood}} \cdot \overbrace{p(\theta)}^{\text{prior}}}{\underbrace{p(\mathbf{d})}_{\text{evidence}}}$$
+where the evidence (marginal likelihood) is:
+$$p(\mathbf{d}) = \int p(\mathbf{d}|\theta) p(\theta)\,d\theta$$
+</div>
+
+<h3>3.2 Key Nomenclature</h3>
+
+<div class="definition">
+<strong>Bayesian Terminology:</strong>
+<ul>
+<li><strong>Prior</strong> $p(\theta)$: Our belief about $\theta$ before seeing data. Can be informative (from previous experiments) or uninformative (e.g. flat, Jeffreys).</li>
+<li><strong>Likelihood</strong> $p(\mathbf{d}|\theta) = L(\theta)$: Same function as in frequentist MLE, but now viewed as a function of $\theta$ for fixed data.</li>
+<li><strong>Posterior</strong> $p(\theta|\mathbf{d})$: Our updated belief after seeing data.</li>
+<li><strong>Evidence</strong> $p(\mathbf{d}) = \mathcal{Z}$: The normalisation constant. Crucial for model comparison.</li>
+<li><strong>MAP estimate:</strong> $\hat\theta_{\rm MAP} = \arg\max_\theta\, p(\theta|\mathbf{d})$. For flat priors, $\hat\theta_{\rm MAP} = \hat\theta_{\rm ML}$.</li>
+<li><strong>Credible interval:</strong> An interval $[a,b]$ with $\int_a^b p(\theta|\mathbf{d})\,d\theta = 1-\alpha$. This <em>is</em> a probability statement about $\theta$.</li>
+</ul>
+</div>
+
+<h3>3.3 The Laplace Approximation</h3>
+
+<p>Expand the log-posterior around the MAP estimate $\hat\theta$:</p>
+$$\ln p(\theta|\mathbf{d}) \approx \ln p(\hat\theta|\mathbf{d}) - \frac{1}{2}(\theta - \hat\theta)^T \mathbf{H} (\theta - \hat\theta)$$
+
+<p>where $\mathbf{H} = -\nabla\nabla \ln p(\theta|\mathbf{d})|_{\hat\theta}$ is the Hessian. This gives a Gaussian posterior:</p>
+$$p(\theta|\mathbf{d}) \approx \mathcal{N}(\hat\theta, \mathbf{H}^{-1})$$
+
+<p>For large $n$ and flat priors, $\mathbf{H} \approx n\mathcal{I}(\theta)$ — the Fisher information matrix. This is the connection point: the Laplace approximation <em>is</em> the Fisher forecast.</p>
+
+<div class="remark">
+The Laplace approximation is to Bayesian inference what the saddle-point approximation is to the path integral — both expand around the extremum to quadratic order. In statistical mechanics, this is the Gaussian approximation to the partition function.
+</div>
+
+<h3>3.4 Model Comparison: The Bayes Factor</h3>
+
+<p>Given two models $\mathcal{M}_1$ and $\mathcal{M}_2$, the <strong>Bayes factor</strong> is:</p>
+$$B_{12} = \frac{p(\mathbf{d}|\mathcal{M}_1)}{p(\mathbf{d}|\mathcal{M}_2)} = \frac{\mathcal{Z}_1}{\mathcal{Z}_2}$$
+
+<p>This is a ratio of evidences — partition functions. The Bayes factor automatically implements Occam's razor: a model with more parameters has a larger parameter space over which the prior is spread, reducing $\mathcal{Z}$ unless the extra parameters are justified by the data.</p>
+
+<h3>3.5 Worked Example: Gaussian with Gaussian Prior</h3>
+
+<div class="example">
+<strong>Example 3.1 (Conjugate Gaussian).</strong> Data: $x_1, \ldots, x_n \sim \mathcal{N}(\mu, \sigma^2)$, $\sigma$ known. Prior: $\mu \sim \mathcal{N}(\mu_0, \sigma_0^2)$.
+
+The posterior is:
+$$p(\mu|\mathbf{x}) = \mathcal{N}(\mu_n, \sigma_n^2)$$
+where:
+$$\frac{1}{\sigma_n^2} = \frac{1}{\sigma_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \sigma_n^2\left(\frac{\mu_0}{\sigma_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$$
+
+<strong>Derivation:</strong>
+$$\ln p(\mu|\mathbf{x}) = \text{const} - \frac{(\mu - \mu_0)^2}{2\sigma_0^2} - \frac{\sum(x_i - \mu)^2}{2\sigma^2}$$
+$$= \text{const} - \frac{\mu^2}{2}\left(\frac{1}{\sigma_0^2} + \frac{n}{\sigma^2}\right) + \mu\left(\frac{\mu_0}{\sigma_0^2} + \frac{n\bar{x}}{\sigma^2}\right) + \cdots$$
+Completing the square gives the result. The posterior precision (inverse variance) is the sum of prior precision and data precision — information adds.
+
+The <strong>evidence</strong> is:
+$$\mathcal{Z} = p(\mathbf{x}) = \int L(\mu) \pi(\mu)\,d\mu = (2\pi)^{-n/2}\sigma^{-n}\sigma_0^{-1}\sigma_n \exp\left[-\frac{1}{2}\left(\frac{\sum x_i^2}{\sigma^2} + \frac{\mu_0^2}{\sigma_0^2} - \frac{\mu_n^2}{\sigma_n^2}\right)\right]$$
+</div>
+
+<h3>3.6 The Bernstein-von Mises Theorem</h3>
+
+<div class="theorem">
+<strong>Theorem (Bernstein-von Mises).</strong> Under regularity conditions, as $n \to \infty$:
+$$p(\theta|\mathbf{x}_n) \to \mathcal{N}\!\left(\hat\theta_{\rm ML},\; \frac{1}{n\mathcal{I}(\theta_0)}\right)$$
+in total variation distance, for any prior $p(\theta)$ that is positive and continuous at $\theta_0$.
+</div>
+
+<p>This is the great reconciliation theorem: in the large-sample limit, the Bayesian posterior converges to a Gaussian centred on the MLE, with variance given by the Cramér-Rao bound. The prior washes out. Bayesian credible intervals and frequentist confidence intervals become identical.</p>
+
+<p>In statistical mechanics language: this is the <strong>thermodynamic limit</strong> where the microcanonical and canonical ensembles agree.</p>
+
+<div class="page-nav"><button onclick="goPage(1)">&larr; Previous</button><span class="page-info">Page 3 of 17</span><button onclick="goPage(3)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-3">
+<h2 id="ch4">4. <span class="section-tag tag-sm">Statistical Mechanics</span></h2>
+
+<h3>4.1 The Statistical Mechanical Worldview</h3>
+
+<p>Statistical mechanics assigns probabilities to microstates of a physical system. The fundamental question: given macroscopic constraints (total energy, particle number, volume), what is the probability of each microstate?</p>
+
+<div class="definition">
+<strong>Key Nomenclature:</strong>
+<ul>
+<li><strong>Microstate:</strong> A complete specification of the system (positions and momenta of all particles, or spins of all sites).</li>
+<li><strong>Macrostate:</strong> A macroscopic description (total energy, magnetisation, temperature).</li>
+<li><strong>Ensemble:</strong> A probability distribution over microstates consistent with the macroscopic constraints.</li>
+<li><strong>Partition function:</strong> $Z = \sum_i e^{-\beta E_i}$ — the normalisation constant of the Boltzmann distribution.</li>
+<li><strong>Free energy:</strong> $F = -k_BT \ln Z = \langle E \rangle - TS$ — the fundamental thermodynamic potential.</li>
+<li><strong>Entropy:</strong> $S = -k_B \sum_i p_i \ln p_i$ — the Gibbs entropy.</li>
+</ul>
+</div>
+
+<h3>4.2 The Canonical Ensemble</h3>
+
+<p>A system in thermal contact with a heat bath at temperature $T$ has the Boltzmann distribution:</p>
+$$p_i = \frac{e^{-\beta E_i}}{Z}, \qquad Z = \sum_i e^{-\beta E_i}, \qquad \beta = \frac{1}{k_BT}$$
+
+<div class="derivation">
+<strong>Derivation from maximum entropy (Jaynes, 1957).</strong> Maximise the entropy $S = -k_B\sum p_i \ln p_i$ subject to:
+<ol>
+<li>Normalisation: $\sum p_i = 1$</li>
+<li>Fixed mean energy: $\sum p_i E_i = \langle E\rangle$</li>
+</ol>
+Introduce Lagrange multipliers $\alpha$ and $\beta$:
+$$\frac{\partial}{\partial p_i}\left[-\sum_j p_j \ln p_j - \alpha\left(\sum_j p_j - 1\right) - \beta\left(\sum_j p_j E_j - \langle E\rangle\right)\right] = 0$$
+$$-\ln p_i - 1 - \alpha - \beta E_i = 0$$
+$$p_i = e^{-1-\alpha} e^{-\beta E_i} = \frac{e^{-\beta E_i}}{Z}$$
+where $Z = e^{1+\alpha} = \sum_i e^{-\beta E_i}$. $\square$
+
+<p>The Boltzmann distribution is <strong>not a physical law</strong> — it is the maximum entropy (least biased) distribution consistent with knowing the mean energy. This is Jaynes' profound insight: statistical mechanics <em>is</em> inference.</p>
+</div>
+
+<h3>4.3 Thermodynamic Quantities from $Z$</h3>
+
+<p>All thermodynamics follows from derivatives of $\ln Z$:</p>
+
+$$\langle E \rangle = -\frac{\partial \ln Z}{\partial \beta}, \qquad \langle E^2 \rangle - \langle E \rangle^2 = \frac{\partial^2 \ln Z}{\partial \beta^2}$$
+
+$$S = k_B(\ln Z + \beta\langle E\rangle), \qquad F = -k_BT \ln Z$$
+
+<p>The <strong>specific heat</strong> (at constant volume) is:</p>
+$$C_v = \frac{\partial \langle E\rangle}{\partial T} = \frac{\beta^2}{k_B}\mathrm{Var}(E) = k_B\beta^2\langle(\Delta E)^2\rangle$$
+
+<div class="remark">
+The specific heat equals the variance of the energy fluctuations. This is the <strong>fluctuation-dissipation theorem</strong> — the system's response to a temperature change (dissipation) equals its spontaneous fluctuations. This identity will reappear as the Cramér-Rao bound in frequentist statistics.
+</div>
+
+<h3>4.4 The Three Ensembles</h3>
+
+<div class="example">
+<strong>Microcanonical:</strong> Fixed energy $E$. All microstates with energy $E$ are equally probable. Entropy $S(E) = k_B \ln \Omega(E)$.
+
+<strong>Canonical:</strong> Fixed temperature $T$. Energy fluctuates. $p_i \propto e^{-\beta E_i}$.
+
+<strong>Grand canonical:</strong> Fixed temperature and chemical potential. Energy and particle number fluctuate.
+
+In the thermodynamic limit ($N \to \infty$), all three ensembles give the same macroscopic predictions — just as Bayesian and frequentist methods agree for large $n$.
+</div>
+
+<div class="page-nav"><button onclick="goPage(2)">&larr; Previous</button><span class="page-info">Page 4 of 17</span><button onclick="goPage(4)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-4">
+<h2 id="ch5">5. <span class="section-tag tag-all">The Three-Way Dictionary</span></h2>
+
+<p>We now construct the precise mathematical correspondence between the three frameworks.</p>
+
+<table class="dictionary">
+<tr>
+<th>Concept</th>
+<th class="freq-col">Frequentist</th>
+<th class="bayes-col">Bayesian</th>
+<th class="sm-col">Stat Mech</th>
+</tr>
+<tr>
+<td><strong>Random variable</strong></td>
+<td>Data $\mathbf{x}$</td>
+<td>Parameters $\theta$ (and data)</td>
+<td>Microstate $i$</td>
+</tr>
+<tr>
+<td><strong>Fixed quantity</strong></td>
+<td>Parameter $\theta$</td>
+<td>Data $\mathbf{d}$ (once observed)</td>
+<td>Temperature $T$, constraints</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>Sampling dist. $f(\mathbf{x}|\theta)$</td>
+<td>Posterior $p(\theta|\mathbf{d})$</td>
+<td>Boltzmann $p_i = e^{-\beta E_i}/Z$</td>
+</tr>
+<tr>
+<td><strong>Entropy</strong></td>
+<td>Rate function $I(x)$</td>
+<td>$-\ln p(\theta|\mathbf{d})$ (surprise)</td>
+<td>$S = -k_B\sum p_i\ln p_i$</td>
+</tr>
+<tr>
+<td><strong>"Energy"</strong></td>
+<td>$-\ln f(x|\theta)$ (neg. log-likelihood)</td>
+<td>$-\ln[L(\theta)\pi(\theta)]$</td>
+<td>$E_i$ (Hamiltonian)</td>
+</tr>
+<tr>
+<td><strong>"Temperature"</strong></td>
+<td>$1/n$ (inverse sample size)</td>
+<td>$1/n$ (data strength)</td>
+<td>$k_BT = 1/\beta$</td>
+</tr>
+<tr>
+<td><strong>Partition function</strong></td>
+<td>Moment generating function</td>
+<td>Evidence $\mathcal{Z} = p(\mathbf{d})$</td>
+<td>$Z = \sum e^{-\beta E_i}$</td>
+</tr>
+<tr>
+<td><strong>Free energy</strong></td>
+<td>Cumulant gen. function</td>
+<td>$-\ln \mathcal{Z}$</td>
+<td>$F = -k_BT\ln Z$</td>
+</tr>
+<tr>
+<td><strong>Fluctuations = Response</strong></td>
+<td>Cramér-Rao: $\mathrm{Var} \geq \mathcal{I}^{-1}$</td>
+<td>Posterior variance $\geq \mathcal{I}^{-1}$</td>
+<td>$C_v = \beta^2\langle(\Delta E)^2\rangle$</td>
+</tr>
+<tr>
+<td><strong>Best estimate</strong></td>
+<td>MLE $\hat\theta_{\rm ML}$</td>
+<td>MAP $\hat\theta_{\rm MAP}$</td>
+<td>Ground state / equilibrium</td>
+</tr>
+<tr>
+<td><strong>Large-$n$ limit</strong></td>
+<td>Large deviations / CLT</td>
+<td>Bernstein-von Mises</td>
+<td>Thermodynamic limit $N\to\infty$</td>
+</tr>
+<tr>
+<td><strong>Model comparison</strong></td>
+<td>Likelihood ratio test</td>
+<td>Bayes factor $\mathcal{Z}_1/\mathcal{Z}_2$</td>
+<td>Phase transition</td>
+</tr>
+</table>
+
+<canvas id="canvasDict" width="700" height="380"></canvas>
+<script>
+(function(){
+const c = document.getElementById('canvasDict');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+ctx.fillStyle = '#fafcfe';
+ctx.fillRect(0, 0, W, H);
+
+// Three columns
+const cols = [
+    { x: 120, label: 'Frequentist', color: '#8e44ad', items: ['Sampling\ndistribution', 'Score\nfunction', 'Fisher\ninformation', 'Cramér-Rao\nbound', 'Likelihood\nratio', 'Rate\nfunction'] },
+    { x: 350, label: 'Bayesian', color: '#2e86c1', items: ['Posterior\ndistribution', 'Posterior\ngradient', 'Posterior\nprecision', 'Posterior\nvariance', 'Bayes\nfactor', 'Neg. log\nevidence'] },
+    { x: 580, label: 'Stat Mech', color: '#c0392b', items: ['Boltzmann\ndistribution', 'Force\n= -dE/dx', 'Susceptibility\nχ', 'Fluctuation-\ndissipation', 'Free energy\ndifference', 'Free\nenergy'] }
+];
+
+// Headers
+cols.forEach(col => {
+    ctx.fillStyle = col.color;
+    ctx.fillRect(col.x - 65, 10, 130, 30);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 13px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(col.label, col.x, 30);
+});
+
+// Items and connections
+const y0 = 65, dy = 52;
+cols.forEach(col => {
+    col.items.forEach((item, i) => {
+        const y = y0 + i*dy;
+        ctx.fillStyle = col.color + '15';
+        ctx.strokeStyle = col.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(col.x - 60, y - 15, 120, 36, 5);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#333';
+        ctx.font = '10px Georgia';
+        ctx.textAlign = 'center';
+        const lines = item.split('\n');
+        lines.forEach((l, j) => ctx.fillText(l, col.x, y + j*12));
+    });
+});
+
+// Connecting arrows
+ctx.strokeStyle = '#aaa';
+ctx.lineWidth = 1;
+ctx.setLineDash([3,3]);
+for(let i = 0; i < 6; i++){
+    const y = y0 + i*dy;
+    ctx.beginPath(); ctx.moveTo(185, y); ctx.lineTo(285, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(415, y); ctx.lineTo(515, y); ctx.stroke();
+}
+ctx.setLineDash([]);
+
+// = signs
+ctx.fillStyle = '#666';
+ctx.font = 'bold 14px Georgia';
+for(let i = 0; i < 6; i++){
+    const y = y0 + i*dy + 3;
+    ctx.fillText('=', 235, y);
+    ctx.fillText('=', 465, y);
+}
+})();
+</script>
+
+<div class="page-nav"><button onclick="goPage(3)">&larr; Previous</button><span class="page-info">Page 5 of 17</span><button onclick="goPage(5)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-5">
+<h2 id="ch6">6. <span class="section-tag tag-all">Fisher Information = Susceptibility = Cramér-Rao</span></h2>
+
+<h3>6.1 The Fundamental Identity</h3>
+
+<p>The deepest connection between the three frameworks is the identity between Fisher information, thermodynamic susceptibility, and the Cramér-Rao bound. All three express the same mathematical fact: <em>the response of a system to a perturbation equals its spontaneous fluctuations</em>.</p>
+
+<h4>Frequentist: Fisher information and the Cramér-Rao bound</h4>
+$$\mathrm{Var}(\hat\theta) \geq \frac{1}{n\mathcal{I}(\theta)}, \qquad \mathcal{I}(\theta) = \mathrm{Var}\left(\frac{\partial \ln f}{\partial\theta}\right)$$
+
+<h4>Statistical mechanics: fluctuation-dissipation theorem</h4>
+$$C_v = \frac{\partial\langle E\rangle}{\partial T} = \frac{\langle E^2\rangle - \langle E\rangle^2}{k_BT^2}$$
+
+<h4>Bayesian: posterior curvature</h4>
+$$\mathrm{Var}(\theta|\mathbf{d}) \approx \left(-\frac{\partial^2 \ln p(\theta|\mathbf{d})}{\partial\theta^2}\bigg|_{\hat\theta}\right)^{-1} = \frac{1}{n\mathcal{I}(\hat\theta)}$$
+
+<div class="derivation">
+<strong>Proof of the equivalence.</strong> In stat mech, let $\theta = \beta$ (inverse temperature) and $E$ play the role of the sufficient statistic. The partition function is:
+$$Z(\beta) = \sum_i e^{-\beta E_i}$$
+Then:
+$$\frac{\partial \ln Z}{\partial\beta} = -\langle E\rangle, \qquad \frac{\partial^2 \ln Z}{\partial\beta^2} = \langle E^2\rangle - \langle E\rangle^2 = \mathrm{Var}(E)$$
+
+In frequentist statistics, for the exponential family $f(x|\theta) = h(x)\exp[\eta(\theta)T(x) - A(\theta)]$:
+$$\frac{\partial A}{\partial\theta} = \mathbb{E}[T], \qquad \frac{\partial^2 A}{\partial\theta^2} = \mathrm{Var}(T) = \mathcal{I}(\theta)$$
+
+Comparing: $A(\theta)$ is the cumulant generating function = $\ln Z$ = the free energy. The Fisher information $\mathcal{I}(\theta)$ is the specific heat $C_v$. The Cramér-Rao bound $\mathrm{Var}(\hat\theta) \geq 1/\mathcal{I}$ is the fluctuation-dissipation theorem. $\square$
+</div>
+
+<canvas id="canvasFDT" width="700" height="350"></canvas>
+<script>
+(function(){
+const c = document.getElementById('canvasFDT');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+ctx.fillStyle = '#fff';
+ctx.fillRect(0, 0, W, H);
+
+// Title
+ctx.fillStyle = '#1a5276';
+ctx.font = 'bold 14px Georgia';
+ctx.textAlign = 'center';
+ctx.fillText('Fluctuation-Dissipation = Cramér-Rao = Posterior Curvature', W/2, 25);
+
+// Draw three panels
+const panels = [
+    { x: 30, w: 200, title: 'Stat Mech', color: '#c0392b',
+      eq1: 'Response: ∂⟨E⟩/∂T', eq2: 'Fluctuation: ⟨(ΔE)²⟩/kT²', eq3: 'C_v = β² Var(E)' },
+    { x: 250, w: 200, title: 'Frequentist', color: '#8e44ad',
+      eq1: 'Information: I(θ)', eq2: 'Score variance: Var(∂ℓ/∂θ)', eq3: 'Var(θ̂) ≥ 1/nI(θ)' },
+    { x: 470, w: 200, title: 'Bayesian', color: '#2e86c1',
+      eq1: 'Curvature: -∂²ln p/∂θ²', eq2: 'Posterior width: Var(θ|d)', eq3: 'Var(θ|d) ≈ 1/nI(θ)' }
+];
+
+panels.forEach(p => {
+    // Box
+    ctx.fillStyle = p.color + '10';
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(p.x, 45, p.w, 250, 8); ctx.fill(); ctx.stroke();
+    // Title
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 13px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.title, p.x + p.w/2, 70);
+    // Equations
+    ctx.fillStyle = '#333';
+    ctx.font = '11px Georgia';
+    ctx.fillText(p.eq1, p.x + p.w/2, 110);
+    ctx.fillText('=', p.x + p.w/2, 145);
+    ctx.fillText(p.eq2, p.x + p.w/2, 175);
+    // Result
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 12px Georgia';
+    ctx.fillText(p.eq3, p.x + p.w/2, 230);
+});
+
+// Connecting arrows
+ctx.strokeStyle = '#888';
+ctx.lineWidth = 2;
+ctx.setLineDash([]);
+// Arrow from SM to Freq
+ctx.beginPath(); ctx.moveTo(230, 170); ctx.lineTo(250, 170); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(248, 167); ctx.lineTo(250, 170); ctx.lineTo(248, 173); ctx.fill();
+// Arrow from Freq to Bayes
+ctx.beginPath(); ctx.moveTo(450, 170); ctx.lineTo(470, 170); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(468, 167); ctx.lineTo(470, 170); ctx.lineTo(468, 173); ctx.fill();
+
+// Bottom label
+ctx.fillStyle = '#1a5276';
+ctx.font = 'italic 12px Georgia';
+ctx.textAlign = 'center';
+ctx.fillText('Same mathematical identity in three languages', W/2, 325);
+})();
+</script>
+
+<div class="example">
+<strong>Example 6.1 (Ising model = binary hypothesis test).</strong>
+
+Consider $n$ independent spins $s_i = \pm 1$ with $P(s_i = +1) = p = e^{\beta h}/(e^{\beta h}+e^{-\beta h})$.
+
+<strong>Stat mech:</strong> This is the 1D Ising model in an external field $h$ at inverse temperature $\beta$. The partition function is $Z = (2\cosh\beta h)^n$, the free energy is $F = -nk_BT\ln(2\cosh\beta h)$, and the susceptibility is:
+$$\chi = \frac{\partial \langle m \rangle}{\partial h} = n\beta(1 - \langle m\rangle^2) = n\beta\,\mathrm{sech}^2(\beta h)$$
+
+<strong>Frequentist:</strong> This is $n$ Bernoulli trials with success probability $p$. The Fisher information for $p$ is $\mathcal{I}(p) = 1/[p(1-p)]$. The Cramér-Rao bound is $\mathrm{Var}(\hat p) \geq p(1-p)/n$.
+
+<strong>Bayesian:</strong> With a Beta prior $p \sim \mathrm{Beta}(\alpha_0, \beta_0)$ and $k$ successes in $n$ trials, the posterior is $p|\mathbf{x} \sim \mathrm{Beta}(\alpha_0 + k, \beta_0 + n - k)$ with variance $\approx p(1-p)/n$ for large $n$.
+
+All three give the same variance: $p(1-p)/n = \mathrm{sech}^2(\beta h)/(n\beta)$. The susceptibility <em>is</em> the inverse Fisher information <em>is</em> the posterior variance.
+</div>
+
+<div class="page-nav"><button onclick="goPage(4)">&larr; Previous</button><span class="page-info">Page 6 of 17</span><button onclick="goPage(6)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-6">
+<h2 id="ch7">7. <span class="section-tag tag-all">Free Energy = Evidence = Rate Function</span></h2>
+
+<h3>7.1 The Partition Function in Three Languages</h3>
+
+<p>The partition function is the most important object in all three frameworks — but it goes by different names:</p>
+
+<h4>Statistical mechanics:</h4>
+$$Z(\beta) = \sum_i e^{-\beta E_i} = \int \Omega(E)\,e^{-\beta E}\,dE$$
+<p>where $\Omega(E)$ is the density of states. The free energy $F = -k_BT\ln Z$ determines all equilibrium thermodynamics.</p>
+
+<h4>Bayesian inference:</h4>
+$$\mathcal{Z} = p(\mathbf{d}) = \int L(\theta)\,\pi(\theta)\,d\theta = \int e^{\ell(\theta)}\,\pi(\theta)\,d\theta$$
+<p>The evidence. The prior $\pi(\theta)$ plays the role of the density of states $\Omega(E)$; the log-likelihood $\ell(\theta)$ plays the role of $-\beta E$. The negative log-evidence $-\ln\mathcal{Z}$ is the free energy.</p>
+
+<h4>Frequentist (large deviations):</h4>
+$$M_n(t) = \mathbb{E}[e^{tS_n}] = \left(\mathbb{E}[e^{tX}]\right)^n$$
+<p>The moment generating function (MGF). The cumulant generating function $\Lambda(t) = \ln\mathbb{E}[e^{tX}]$ is the free energy per particle. Its Legendre transform is the rate function $I(x)$ (see Appendix A).</p>
+
+<div class="derivation">
+<strong>The Legendre transform bridge.</strong> In all three frameworks, there is a conjugate pair connected by a Legendre transform:
+
+<strong>Stat mech:</strong> $S(E)$ (entropy, function of energy) and $F(\beta) = -\beta^{-1}\ln Z$ (free energy, function of temperature) are related by:
+$$F = E - TS, \qquad S(E) = \inf_\beta[\beta E + \ln Z(\beta)]$$
+
+<strong>Large deviations:</strong> The rate function $I(x)$ and the cumulant generating function $\Lambda(t)$ are Legendre transforms:
+$$I(x) = \sup_t[tx - \Lambda(t)], \qquad \Lambda(t) = \sup_x[tx - I(x)]$$
+
+<strong>Bayesian:</strong> The KL divergence $D_{\rm KL}(q\|p)$ and the log-evidence $\ln\mathcal{Z}$ are related by the variational free energy:
+$$-\ln\mathcal{Z} = \inf_q\left[\mathbb{E}_q[-\ln L(\theta)] + D_{\rm KL}(q\|\pi)\right]$$
+This is the ELBO (Evidence Lower BOund) of variational inference.
+
+The same Legendre duality structure underlies all three. $\square$
+</div>
+
+<canvas id="canvasLegendre" width="700" height="300"></canvas>
+<script>
+(function(){
+const c = document.getElementById('canvasLegendre');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+
+ctx.fillStyle = '#fff';
+ctx.fillRect(0, 0, W, H);
+
+// Three Legendre pairs
+const pairs = [
+    { x: 60, label1: 'S(E)\nEntropy', label2: 'F(β)\nFree Energy', bridge: 'Legendre\ntransform', color: '#c0392b', title: 'Stat Mech' },
+    { x: 280, label1: 'I(x)\nRate fn', label2: 'Λ(t)\nCumulant gen.', bridge: 'Legendre\ntransform', color: '#8e44ad', title: 'Frequentist' },
+    { x: 500, label1: 'D_KL(q||p)\nKL divergence', label2: '-ln Z\nFree energy', bridge: 'Variational\nprinciple', color: '#2e86c1', title: 'Bayesian' }
+];
+
+pairs.forEach(p => {
+    // Title
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 13px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.title, p.x + 80, 25);
+
+    // Top box
+    ctx.fillStyle = p.color + '15';
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(p.x, 40, 160, 50, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#333';
+    ctx.font = '11px Georgia';
+    p.label1.split('\n').forEach((l,i) => ctx.fillText(l, p.x+80, 60+i*14));
+
+    // Bottom box
+    ctx.fillStyle = p.color + '15';
+    ctx.strokeStyle = p.color;
+    ctx.beginPath(); ctx.roundRect(p.x, 190, 160, 50, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#333';
+    p.label2.split('\n').forEach((l,i) => ctx.fillText(l, p.x+80, 210+i*14));
+
+    // Double arrow
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(p.x+80, 95); ctx.lineTo(p.x+80, 185); ctx.stroke();
+    // Arrowheads
+    ctx.beginPath(); ctx.moveTo(p.x+76, 100); ctx.lineTo(p.x+80, 92); ctx.lineTo(p.x+84, 100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x+76, 182); ctx.lineTo(p.x+80, 190); ctx.lineTo(p.x+84, 182); ctx.stroke();
+
+    // Bridge label
+    ctx.fillStyle = p.color;
+    ctx.font = 'italic 10px Georgia';
+    p.bridge.split('\n').forEach((l,i) => ctx.fillText(l, p.x+80, 138+i*13));
+});
+
+// Horizontal connections
+ctx.strokeStyle = '#888';
+ctx.lineWidth = 1;
+ctx.setLineDash([4,3]);
+ctx.beginPath(); ctx.moveTo(220, 65); ctx.lineTo(280, 65); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(220, 215); ctx.lineTo(280, 215); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(440, 65); ctx.lineTo(500, 65); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(440, 215); ctx.lineTo(500, 215); ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.fillStyle = '#888';
+ctx.font = '10px Georgia';
+ctx.fillText('≡', 250, 68); ctx.fillText('≡', 250, 218);
+ctx.fillText('≡', 470, 68); ctx.fillText('≡', 470, 218);
+
+ctx.fillStyle = '#1a5276';
+ctx.font = 'italic 11px Georgia';
+ctx.fillText('Same duality structure in three languages', W/2, 275);
+})();
+</script>
+
+<div class="page-nav"><button onclick="goPage(5)">&larr; Previous</button><span class="page-info">Page 7 of 17</span><button onclick="goPage(7)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-7">
+<h2 id="ch8">8. <span class="section-tag tag-all">Phase Transitions = Model Selection = Hypothesis Testing</span></h2>
+
+<h3>8.1 Phase Transitions in Statistical Mechanics</h3>
+
+<p>A <strong>phase transition</strong> occurs when the free energy $F(\beta)$ has a non-analyticity as a function of the control parameter (temperature, field, etc.). At the transition, the system abruptly changes its macroscopic behaviour.</p>
+
+<p><strong>First-order transition:</strong> The first derivative of $F$ is discontinuous (latent heat, discontinuous magnetisation).</p>
+<p><strong>Second-order transition:</strong> The second derivative of $F$ diverges (diverging susceptibility, correlation length $\xi \to \infty$).</p>
+
+<h3>8.2 Model Selection as a Phase Transition</h3>
+
+<p>In Bayesian model comparison, consider two models $\mathcal{M}_1$ (with $p_1$ parameters) and $\mathcal{M}_2$ (with $p_2 > p_1$ parameters). As data accumulate:</p>
+
+<ul>
+<li>If the simpler model is correct: $\ln B_{12} \to +\infty$ (evidence accumulates for $\mathcal{M}_1$)</li>
+<li>If the complex model is correct: $\ln B_{12} \to -\infty$ (evidence accumulates for $\mathcal{M}_2$)</li>
+</ul>
+
+<p>The transition between "prefer $\mathcal{M}_1$" and "prefer $\mathcal{M}_2$" sharpens as $n \to \infty$ — it becomes a <em>sharp transition</em> in the data, analogous to a first-order phase transition. The Bayes factor plays the role of the free energy difference between two phases.</p>
+
+<h3>8.3 Hypothesis Testing as a Phase Transition</h3>
+
+<p>In frequentist testing, the Neyman-Pearson test rejects $H_0$ when $\ln\Lambda > c_\alpha$. By the law of large numbers, $\frac{1}{n}\ln\Lambda \to D_{\rm KL}(p_1\|p_0)$ under $H_1$. The probability of accepting $H_0$ when $H_1$ is true (Type II error) decays exponentially:</p>
+
+$$\beta_n \sim e^{-n\,D_{\rm KL}(p_\alpha \| p_0)}$$
+
+<p>where $p_\alpha$ is the boundary distribution at the critical value. This is <strong>Stein's lemma</strong> — a large deviation result. The KL divergence acts as the "latent heat" of the testing phase transition.</p>
+
+<div class="theorem">
+<strong>Three-way correspondence for model selection:</strong>
+
+<table class="dictionary">
+<tr><th>Stat Mech</th><th>Bayesian</th><th>Frequentist</th></tr>
+<tr><td>Free energy difference $\Delta F$</td><td>Log Bayes factor $\ln B_{12}$</td><td>Log likelihood ratio $\ln\Lambda$</td></tr>
+<tr><td>Latent heat</td><td>Evidence ratio</td><td>KL divergence between models</td></tr>
+<tr><td>Order parameter</td><td>Posterior model probability</td><td>Test statistic</td></tr>
+<tr><td>Critical temperature</td><td>Critical evidence threshold</td><td>Significance level $\alpha$</td></tr>
+<tr><td>Finite-size effects</td><td>Finite-$n$ BIC correction</td><td>Small-sample correction</td></tr>
+</table>
+</div>
+
+<h3>8.4 Worked Example: 1D Ising Model Phase Transition</h3>
+
+<div class="derivation">
+<strong>The 1D Ising model</strong> has $N$ spins $s_i = \pm 1$ on a chain with Hamiltonian:
+$$H = -J\sum_{i=1}^{N-1} s_i s_{i+1} - h\sum_{i=1}^N s_i$$
+
+The partition function is solved exactly via the transfer matrix:
+$$Z = \lambda_+^N + \lambda_-^N, \qquad \lambda_\pm = e^{\beta J}\cosh(\beta h) \pm \sqrt{e^{2\beta J}\sinh^2(\beta h) + e^{-2\beta J}}$$
+
+<strong>Free energy per spin:</strong> $f = -k_BT\ln\lambda_+ = -\frac{1}{\beta}\ln\left[e^{\beta J}\cosh(\beta h) + \sqrt{e^{2\beta J}\sinh^2(\beta h) + e^{-2\beta J}}\right]$
+
+<strong>Magnetisation:</strong> $m = -\partial f/\partial h = \frac{\sinh(\beta h)}{\sqrt{\sinh^2(\beta h) + e^{-4\beta J}}}$
+
+<strong>Susceptibility:</strong> $\chi = \partial m/\partial h|_{h=0} = \beta e^{2\beta J}$
+
+The 1D Ising model has <em>no phase transition</em> at finite temperature (the susceptibility diverges only at $T = 0$). But it beautifully illustrates how the susceptibility = Fisher information grows as $T \to 0$.
+
+<strong>Statistical interpretation:</strong> Each spin $s_i$ is a binary observation. The magnetisation $m$ is the sample mean. The susceptibility $\chi$ is the inverse Fisher information. At low temperature (strong coupling), neighbouring spins are highly correlated, so the "effective sample size" is much less than $N$ — the Fisher information per spin is reduced by correlations.
+</div>
+
+<canvas id="canvasIsing1D" width="700" height="400"></canvas>
+<div class="canvas-controls">
+<button onclick="updateIsing(0.5)">$T = 0.5$ (cold)</button>
+<button onclick="updateIsing(1.0)" class="active">$T = 1.0$</button>
+<button onclick="updateIsing(2.0)">$T = 2.0$ (hot)</button>
+<button onclick="updateIsing(5.0)">$T = 5.0$ (very hot)</button>
+</div>
+<script>
+function updateIsing(T) {
+    const c = document.getElementById('canvasIsing1D');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    document.querySelectorAll('#canvasIsing1D ~ .canvas-controls button').forEach(b => b.classList.remove('active'));
+    if(event && event.target) event.target.classList.add('active');
+
+    const N = 100;
+    const J = 1.0;
+    const beta = 1.0/T;
+
+    // Monte Carlo simulation of 1D Ising
+    let spins = new Array(N);
+    for(let i = 0; i < N; i++) spins[i] = Math.random() < 0.5 ? 1 : -1;
+
+    // Run 2000 sweeps
+    for(let sweep = 0; sweep < 2000; sweep++) {
+        for(let i = 0; i < N; i++) {
+            let left = i > 0 ? spins[i-1] : spins[N-1];
+            let right = i < N-1 ? spins[i+1] : spins[0];
+            let dE = 2*J*spins[i]*(left + right);
+            if(dE < 0 || Math.random() < Math.exp(-beta*dE)) {
+                spins[i] *= -1;
+            }
+        }
+    }
+
+    // Left panel: spin configuration
+    const lx = 30, ly = 30, lw = 320, lh = 150;
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('Spin Configuration (T = '+T.toFixed(1)+')', lx+lw/2, ly-10);
+
+    const sw = lw/N;
+    for(let i = 0; i < N; i++) {
+        ctx.fillStyle = spins[i] === 1 ? '#2e86c1' : '#c0392b';
+        ctx.fillRect(lx + i*sw, ly, sw-0.5, lh);
+    }
+    ctx.fillStyle = '#666';
+    ctx.font = '10px Georgia';
+    ctx.textAlign = 'left';
+    ctx.fillText('↑ = blue, ↓ = red', lx, ly+lh+15);
+    let m = spins.reduce((a,b)=>a+b,0)/N;
+    ctx.fillText('m = '+m.toFixed(3), lx+150, ly+lh+15);
+
+    // Right panel: magnetisation vs T
+    const rx = 400, ry = 30, rw = 270, rh = 150;
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('Susceptibility χ vs Temperature', rx+rw/2, ry-10);
+
+    // Axes
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, ry+rh); ctx.lineTo(rx+rw, ry+rh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry+rh); ctx.stroke();
+
+    // Plot chi = beta * exp(2*beta*J)
+    ctx.strokeStyle = '#8e44ad'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    let maxChi = 0;
+    for(let i = 0; i <= 100; i++) {
+        let t = 0.3 + 5.7*i/100;
+        let b = 1/t;
+        let chi = b * Math.exp(2*b*J);
+        maxChi = Math.max(maxChi, chi);
+    }
+    maxChi = Math.min(maxChi, 50);
+    for(let i = 0; i <= 100; i++) {
+        let t = 0.3 + 5.7*i/100;
+        let b = 1/t;
+        let chi = Math.min(b * Math.exp(2*b*J), maxChi);
+        let px = rx + rw*i/100;
+        let py = ry + rh*(1 - chi/maxChi*0.9);
+        i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Mark current T
+    let chiT = Math.min(beta * Math.exp(2*beta*J), maxChi);
+    let markX = rx + rw*(T-0.3)/5.7;
+    let markY = ry + rh*(1 - chiT/maxChi*0.9);
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath(); ctx.arc(markX, markY, 6, 0, 2*Math.PI); ctx.fill();
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('T', rx+rw/2, ry+rh+15);
+    ctx.textAlign = 'right';
+    ctx.fillText('χ', rx-5, ry+rh/2);
+
+    // Bottom panel: 2D Ising with Monte Carlo
+    const bx = 30, by = 220, bw = 320, bh = 160;
+    const Nx2d = 60, Ny2d = 40;
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('2D Ising Model (T = '+T.toFixed(1)+', T_c ≈ 2.27)', bx+bw/2, by-10);
+
+    // 2D MC
+    let grid = [];
+    for(let y = 0; y < Ny2d; y++) {
+        grid[y] = [];
+        for(let x = 0; x < Nx2d; x++) grid[y][x] = Math.random() < 0.5 ? 1 : -1;
+    }
+    let Tc_2d = 2.0/Math.log(1+Math.sqrt(2)); // exact = 2.269
+    for(let sweep = 0; sweep < 500; sweep++) {
+        for(let y = 0; y < Ny2d; y++) {
+            for(let x = 0; x < Nx2d; x++) {
+                let nn = grid[(y+1)%Ny2d][x] + grid[(y-1+Ny2d)%Ny2d][x] + grid[y][(x+1)%Nx2d] + grid[y][(x-1+Nx2d)%Nx2d];
+                let dE = 2*J*grid[y][x]*nn;
+                if(dE < 0 || Math.random() < Math.exp(-beta*dE)) grid[y][x] *= -1;
+            }
+        }
+    }
+
+    let cw = bw/Nx2d, ch = bh/Ny2d;
+    for(let y = 0; y < Ny2d; y++) {
+        for(let x = 0; x < Nx2d; x++) {
+            ctx.fillStyle = grid[y][x] === 1 ? '#2e86c1' : '#c0392b';
+            ctx.fillRect(bx + x*cw, by + y*ch, cw, ch);
+        }
+    }
+
+    // 2D magnetisation
+    let m2d = 0;
+    for(let y = 0; y < Ny2d; y++) for(let x = 0; x < Nx2d; x++) m2d += grid[y][x];
+    m2d /= (Nx2d*Ny2d);
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia'; ctx.textAlign = 'left';
+    ctx.fillText('|m| = '+Math.abs(m2d).toFixed(3)+(T < Tc_2d ? ' (ordered)' : ' (disordered)'), bx, by+bh+15);
+    ctx.fillText('T_c = '+Tc_2d.toFixed(3)+' (Onsager)', bx+170, by+bh+15);
+
+    // Bottom right: free energy landscape
+    const frx = 400, fry = 220, frw = 270, frh = 160;
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('Free Energy F(m)', frx+frw/2, fry-10);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(frx, fry+frh); ctx.lineTo(frx+frw, fry+frh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(frx, fry); ctx.lineTo(frx, fry+frh); ctx.stroke();
+
+    // F(m) = -T * ln(cosh(beta*h_eff)) where we use mean-field: h_eff = Jz*m
+    // Mean-field free energy: f(m) = -Jz/2 * m^2 - T * S(m)
+    // S(m) = -[(1+m)/2 ln((1+m)/2) + (1-m)/2 ln((1-m)/2)]
+    let z = 4; // coordination number for 2D
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    let minF = Infinity;
+    let fvals = [];
+    for(let i = 0; i <= 200; i++) {
+        let mm = -0.99 + 1.98*i/200;
+        let energy = -J*z/2*mm*mm;
+        let s = -((1+mm)/2*Math.log(Math.max((1+mm)/2,1e-10)) + (1-mm)/2*Math.log(Math.max((1-mm)/2,1e-10)));
+        let f = energy - T*s;
+        fvals.push(f);
+        minF = Math.min(minF, f);
+    }
+    let maxF = Math.max(...fvals);
+    let rangeF = maxF - minF || 1;
+    for(let i = 0; i <= 200; i++) {
+        let mm = -0.99 + 1.98*i/200;
+        let px = frx + frw*(mm+1)/2;
+        let py = fry + frh*(1 - (fvals[i]-minF)/rangeF*0.85) - 5;
+        i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('m', frx+frw/2, fry+frh+15);
+    ctx.textAlign = 'right';
+    ctx.fillText('F(m)', frx-5, fry+frh/2);
+
+    if(T < Tc_2d) {
+        ctx.fillStyle = '#27ae60';
+        ctx.font = 'italic 10px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('Double-well → symmetry breaking', frx+frw/2, fry+frh+28);
+    } else {
+        ctx.fillStyle = '#e67e22';
+        ctx.font = 'italic 10px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('Single minimum → disordered', frx+frw/2, fry+frh+28);
+    }
+}
+updateIsing(1.0);
+</script>
+<p class="footnote"><strong>Interactive:</strong> Click the temperature buttons to see the 1D spin chain (top left), 2D Ising lattice (bottom left), susceptibility (top right), and mean-field free energy landscape (bottom right). Below $T_c \approx 2.27$ the free energy develops a double well — the spontaneous symmetry breaking that is the hallmark of a second-order phase transition. The 2D lattice shows ordered domains (single colour) below $T_c$ and random noise above it.</p>
+
+<h3>8.5 Worked Example: Bayesian Model Selection as a "Phase Transition"</h3>
+
+<div class="example">
+<strong>Example 8.1 (Linear vs quadratic fit).</strong> Data $y_i = \beta_0 + \beta_1 x_i + \epsilon_i$ (true model is linear). Compare:
+<ul>
+<li>$\mathcal{M}_1$: $y = a + bx$ (2 parameters)</li>
+<li>$\mathcal{M}_2$: $y = a + bx + cx^2$ (3 parameters)</li>
+</ul>
+
+The log Bayes factor $\ln B_{12}$ grows linearly with $n$:
+$$\ln B_{12} \approx \frac{n}{2}D_{\rm KL}(\mathcal{M}_1\|\mathcal{M}_2) + \frac{1}{2}\ln n + O(1)$$
+
+The first term is the "latent heat" — it drives the evidence towards the true model. The $\frac{1}{2}\ln n$ is the Occam penalty for the extra parameter in $\mathcal{M}_2$. The transition from "uncertain" to "decisively prefer $\mathcal{M}_1$" happens at $n^* \sim 1/D_{\rm KL}$ — the "critical sample size," analogous to the critical temperature.
+</div>
+
+<canvas id="canvasBayesPT" width="700" height="300"></canvas>
+<div class="canvas-controls">
+<button onclick="updateBayesPT(0.01)">Weak signal</button>
+<button onclick="updateBayesPT(0.1)" class="active">Medium signal</button>
+<button onclick="updateBayesPT(0.5)">Strong signal</button>
+</div>
+<script>
+function updateBayesPT(dkl) {
+    const c = document.getElementById('canvasBayesPT');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    document.querySelectorAll('#canvasBayesPT ~ .canvas-controls button').forEach(b => b.classList.remove('active'));
+    if(event && event.target) event.target.classList.add('active');
+
+    // Left: log Bayes factor vs n
+    const lx = 60, ly = 30, lw = 280, lh = 230;
+    ctx.fillStyle = '#1a5276'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('Log Bayes Factor vs Sample Size', lx+lw/2, ly-10);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx, ly+lh); ctx.lineTo(lx+lw, ly+lh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly+lh); ctx.stroke();
+
+    let nmax = 200;
+    // log B12 = n/2 * DKL + 0.5*ln(n) (true model is M1)
+    // log B12 = -n/2 * DKL + 0.5*ln(n) (true model is M2)
+
+    let maxLB = nmax/2 * dkl + 5;
+    let minLB = -10;
+    let range = maxLB - minLB;
+
+    // True = M1 (evidence grows for M1)
+    ctx.strokeStyle = '#2e86c1'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 1; i <= 200; i++) {
+        let n = i;
+        let lb = n/2*dkl + 0.5*Math.log(n);
+        let px = lx + lw*n/nmax;
+        let py = ly + lh*(1 - (lb-minLB)/range);
+        i===1 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // True = M2 (evidence grows against M1)
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 1; i <= 200; i++) {
+        let n = i;
+        let lb = -n/2*dkl + 0.5*Math.log(n);
+        let px = lx + lw*n/nmax;
+        let py = ly + lh*(1 - (lb-minLB)/range);
+        py = Math.max(ly, Math.min(ly+lh, py));
+        i===1 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Threshold lines
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+    for(let thresh of [1, 2.5, 5]) {
+        let py = ly + lh*(1 - (thresh-minLB)/range);
+        if(py > ly && py < ly+lh) {
+            ctx.beginPath(); ctx.moveTo(lx, py); ctx.lineTo(lx+lw, py); ctx.stroke();
+            ctx.fillStyle = '#888'; ctx.font = '9px Georgia'; ctx.textAlign = 'left';
+            let label = thresh === 1 ? 'Weak' : thresh === 2.5 ? 'Moderate' : 'Strong';
+            ctx.fillText(label, lx+lw+3, py+3);
+        }
+    }
+    ctx.setLineDash([]);
+    // Zero line
+    let y0 = ly + lh*(1 - (0-minLB)/range);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx, y0); ctx.lineTo(lx+lw, y0); ctx.stroke();
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('n (sample size)', lx+lw/2, ly+lh+20);
+    ctx.textAlign = 'right'; ctx.fillText('ln B₁₂', lx-5, ly+lh/2);
+
+    ctx.fillStyle = '#2e86c1'; ctx.font = '10px Georgia'; ctx.textAlign = 'left';
+    ctx.fillText('True = M₁', lx+10, ly+15);
+    ctx.fillStyle = '#c0392b';
+    ctx.fillText('True = M₂', lx+10, ly+30);
+
+    // Right: posterior model probability (sigmoid)
+    const rx = 410, ry = 30, rw = 260, rh = 230;
+    ctx.fillStyle = '#1a5276'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('P(M₁|data) — the "phase transition"', rx+rw/2, ry-10);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, ry+rh); ctx.lineTo(rx+rw, ry+rh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry+rh); ctx.stroke();
+
+    // P(M1|data) = 1/(1 + exp(-ln B12)) = sigmoid(ln B12)
+    ctx.strokeStyle = '#2e86c1'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let i = 1; i <= 200; i++) {
+        let n = i;
+        let lb = n/2*dkl + 0.5*Math.log(n);
+        let pM1 = 1/(1+Math.exp(-lb));
+        let px = rx + rw*n/nmax;
+        let py = ry + rh*(1 - pM1);
+        i===1 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // 0.5 line
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(rx, ry+rh/2); ctx.lineTo(rx+rw, ry+rh/2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('n', rx+rw/2, ry+rh+20);
+    ctx.textAlign = 'right'; ctx.fillText('P(M₁|d)', rx-5, ry+rh/2);
+
+    // Critical n
+    let nc = Math.round(2/dkl);
+    ctx.fillStyle = '#e67e22'; ctx.font = 'italic 10px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('D_KL = '+dkl.toFixed(2)+', n* ≈ '+nc, rx+rw/2, ry+rh+35);
+    ctx.fillText('(sharper transition = stronger signal)', rx+rw/2, ry+rh+48);
+}
+updateBayesPT(0.1);
+</script>
+<p class="footnote"><strong>Interactive:</strong> The left panel shows the log Bayes factor growing with sample size — linearly when the true model is $\mathcal{M}_1$ (blue) or $\mathcal{M}_2$ (red). The right panel shows the posterior model probability $P(\mathcal{M}_1|\text{data})$ — a sigmoid that sharpens with increasing signal strength (KL divergence). This is the "phase transition": for weak signals it's gradual, for strong signals it's sharp — just like a first-order transition sharpening in the thermodynamic limit.</p>
+
+<h3>8.6 Worked Example: Frequentist Hypothesis Testing as a "Phase Transition"</h3>
+
+<p>The frequentist counterpart uses the Neyman-Pearson likelihood ratio test. The key quantity is the <strong>error exponent</strong> — the rate at which Type I and Type II errors decay with sample size.</p>
+
+<div class="derivation">
+<strong>Setup.</strong> Test $H_0: \mu = 0$ vs $H_1: \mu = \mu_1$ for data $x_1, \ldots, x_n \sim \mathcal{N}(\mu, 1)$.
+
+<strong>Test statistic:</strong> $T = \bar x \sqrt{n}$. Reject $H_0$ when $T > z_\alpha$.
+
+<strong>Type I error</strong> (false positive): $\alpha = P(T > z_\alpha | H_0)$ — fixed by design.
+
+<strong>Type II error</strong> (false negative, missing a real signal):
+$$\beta_n = P(T < z_\alpha | H_1) = \Phi(z_\alpha - \mu_1\sqrt{n})$$
+
+For large $n$, this decays exponentially:
+$$\beta_n \asymp \exp\left(-n \cdot \frac{(\mu_1 - \mu_\alpha/\sqrt{n})^2}{2}\right) \approx e^{-n\mu_1^2/2}$$
+
+The <strong>error exponent</strong> $\mu_1^2/2$ is the KL divergence $D_{\rm KL}(\mathcal{N}(\mu_1,1)\|\mathcal{N}(0,1))$ — this is <strong>Stein's lemma</strong>.
+
+<strong>The "phase transition":</strong> The power $1 - \beta_n$ transitions from $\approx \alpha$ (no detection) to $\approx 1$ (certain detection) around $n^* \approx (z_\alpha + z_\beta)^2/\mu_1^2$. This is the frequentist critical sample size — the analogue of the critical temperature.
+
+<strong>Three-way correspondence for this example:</strong>
+<ul>
+<li><span class="sm-col">Stat Mech:</span> Ising model at field $h = \mu_1/2$. The magnetisation jumps from $m \approx 0$ to $m \approx 1$ at $T_c(h)$. Order parameter = magnetisation.</li>
+<li><span class="bayes-col">Bayesian:</span> $P(\mathcal{M}_1|\text{data})$ rises from 0.5 to 1 as $n$ passes $n^*$. The Bayes factor $B_{12} = e^{n\mu_1^2/2}$ is the free energy difference.</li>
+<li><span class="freq-col">Frequentist:</span> Power $1-\beta_n$ rises from $\alpha$ to 1. The error exponent $\mu_1^2/2 = D_{\rm KL}$ is the latent heat.</li>
+</ul>
+</div>
+
+<canvas id="canvasFreqPT" width="700" height="350"></canvas>
+<div class="canvas-controls">
+<button onclick="updateFreqPT(0.2)">$\mu_1 = 0.2$ (weak)</button>
+<button onclick="updateFreqPT(0.5)" class="active">$\mu_1 = 0.5$ (medium)</button>
+<button onclick="updateFreqPT(1.0)">$\mu_1 = 1.0$ (strong)</button>
+</div>
+<script>
+function updateFreqPT(mu1) {
+    const c = document.getElementById('canvasFreqPT');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    document.querySelectorAll('#canvasFreqPT ~ .canvas-controls button').forEach(b => b.classList.remove('active'));
+    if(event && event.target) event.target.classList.add('active');
+
+    const alpha = 0.05;
+    const z_alpha = 1.645; // one-sided
+
+    // Normal CDF approximation
+    function normcdf(x) {
+        let t = 1/(1+0.2316419*Math.abs(x));
+        let d = 0.3989422804*Math.exp(-x*x/2);
+        let p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.8212560+t*1.3302744))));
+        return x > 0 ? 1-p : p;
+    }
+
+    // Left panel: Power curve (1 - beta) vs n
+    const lx = 60, ly = 30, lw = 280, lh = 260;
+    ctx.fillStyle = '#8e44ad'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('Frequentist: Power = 1 - β(n)', lx+lw/2, ly-10);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx, ly+lh); ctx.lineTo(lx+lw, ly+lh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly+lh); ctx.stroke();
+
+    let nmax = 200;
+    // Power curve
+    ctx.strokeStyle = '#8e44ad'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let i = 1; i <= 200; i++) {
+        let n = i;
+        let power = 1 - normcdf(z_alpha - mu1*Math.sqrt(n));
+        let px = lx + lw*n/nmax;
+        let py = ly + lh*(1 - power);
+        i===1 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Alpha line
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+    let yAlpha = ly + lh*(1 - alpha);
+    ctx.beginPath(); ctx.moveTo(lx, yAlpha); ctx.lineTo(lx+lw, yAlpha); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.font = '9px Georgia'; ctx.textAlign = 'left';
+    ctx.fillText('α = 0.05', lx+lw+3, yAlpha+3);
+
+    // 80% power line
+    let y80 = ly + lh*(1 - 0.8);
+    ctx.beginPath(); ctx.moveTo(lx, y80); ctx.lineTo(lx+lw, y80); ctx.stroke();
+    ctx.fillText('80% power', lx+lw+3, y80+3);
+    ctx.setLineDash([]);
+
+    // Critical n (80% power)
+    let z_beta = 0.842; // 80% power
+    let n_crit = Math.ceil((z_alpha + z_beta)*(z_alpha + z_beta)/(mu1*mu1));
+    if(n_crit < nmax) {
+        ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 1.5; ctx.setLineDash([6,3]);
+        let xc = lx + lw*n_crit/nmax;
+        ctx.beginPath(); ctx.moveTo(xc, ly); ctx.lineTo(xc, ly+lh); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e67e22'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+        ctx.fillText('n* = '+n_crit, xc, ly+lh+15);
+    }
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('n (sample size)', lx+lw/2, ly+lh+30);
+    ctx.textAlign = 'right'; ctx.fillText('Power', lx-5, ly+lh/2);
+
+    // Right panel: Error exponent and sampling distributions
+    const rx = 410, ry = 30, rw = 260, rh = 260;
+    ctx.fillStyle = '#8e44ad'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('Sampling distributions under H₀ and H₁', rx+rw/2, ry-10);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, ry+rh); ctx.lineTo(rx+rw, ry+rh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry+rh); ctx.stroke();
+
+    // Choose n for display
+    let n_show = Math.min(n_crit, 80);
+    let sigma_n = 1/Math.sqrt(n_show);
+    let xmin = -4*sigma_n, xmax = mu1 + 4*sigma_n;
+    let range = xmax - xmin;
+
+    // H0 distribution: N(0, 1/n)
+    let maxPdf = 0;
+    for(let i = 0; i <= 200; i++) {
+        let x = xmin + range*i/200;
+        let pdf0 = Math.exp(-x*x/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        let pdf1 = Math.exp(-(x-mu1)*(x-mu1)/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        maxPdf = Math.max(maxPdf, pdf0, pdf1);
+    }
+
+    // H0
+    ctx.strokeStyle = '#2e86c1'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i <= 200; i++) {
+        let x = xmin + range*i/200;
+        let pdf = Math.exp(-x*x/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        let px = rx + rw*i/200;
+        let py = ry + rh*(1 - pdf/maxPdf*0.85);
+        i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // H1
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i <= 200; i++) {
+        let x = xmin + range*i/200;
+        let pdf = Math.exp(-(x-mu1)*(x-mu1)/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        let px = rx + rw*i/200;
+        let py = ry + rh*(1 - pdf/maxPdf*0.85);
+        i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Critical value line
+    let x_crit = z_alpha * sigma_n;
+    let px_crit = rx + rw*(x_crit - xmin)/range;
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(px_crit, ry); ctx.lineTo(px_crit, ry+rh); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Shade rejection region (Type I)
+    ctx.fillStyle = 'rgba(46,134,193,0.15)';
+    ctx.beginPath();
+    ctx.moveTo(px_crit, ry+rh);
+    for(let i = 0; i <= 200; i++) {
+        let x = xmin + range*i/200;
+        if(x < x_crit) continue;
+        let pdf = Math.exp(-x*x/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        let px = rx + rw*i/200;
+        let py = ry + rh*(1 - pdf/maxPdf*0.85);
+        ctx.lineTo(px, py);
+    }
+    ctx.lineTo(rx+rw, ry+rh);
+    ctx.closePath(); ctx.fill();
+
+    // Shade power region (1 - Type II)
+    ctx.fillStyle = 'rgba(192,57,43,0.15)';
+    ctx.beginPath();
+    ctx.moveTo(px_crit, ry+rh);
+    for(let i = 0; i <= 200; i++) {
+        let x = xmin + range*i/200;
+        if(x < x_crit) continue;
+        let pdf = Math.exp(-(x-mu1)*(x-mu1)/(2*sigma_n*sigma_n))/(sigma_n*Math.sqrt(2*Math.PI));
+        let px = rx + rw*i/200;
+        let py = ry + rh*(1 - pdf/maxPdf*0.85);
+        ctx.lineTo(px, py);
+    }
+    ctx.lineTo(rx+rw, ry+rh);
+    ctx.closePath(); ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#2e86c1'; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
+    let px0 = rx + rw*(0 - xmin)/range;
+    ctx.fillText('H₀', px0, ry+15);
+    ctx.fillStyle = '#c0392b';
+    let px1 = rx + rw*(mu1 - xmin)/range;
+    ctx.fillText('H₁', px1, ry+15);
+    ctx.fillStyle = '#333'; ctx.font = '9px Georgia';
+    ctx.fillText('reject →', px_crit+25, ry+rh-10);
+
+    ctx.fillStyle = '#666'; ctx.font = '10px Georgia';
+    ctx.fillText('x̄ (at n='+n_show+')', rx+rw/2, ry+rh+15);
+
+    // Error exponent
+    let DKL = mu1*mu1/2;
+    ctx.fillStyle = '#8e44ad'; ctx.font = 'italic 10px Georgia';
+    ctx.fillText('D_KL(H₁||H₀) = μ₁²/2 = '+DKL.toFixed(3), rx+rw/2, ry+rh+30);
+    ctx.fillText('β_n ~ exp(-n · '+DKL.toFixed(3)+') [Stein\'s lemma]', rx+rw/2, ry+rh+45);
+}
+updateFreqPT(0.5);
+</script>
+<p class="footnote"><strong>Interactive:</strong> Left: the frequentist power curve $1-\beta(n)$ — the probability of correctly detecting the signal. It transitions from $\alpha = 0.05$ (no detection) to 1.0 (certain detection) around $n^*$ (orange dashed). This is the frequentist "phase transition." Right: the sampling distributions under $H_0$ (blue) and $H_1$ (red) at the critical sample size, with the rejection region shaded. The blue shading is the Type I error $\alpha$; the red shading is the power $1-\beta$. The error exponent $D_{\rm KL} = \mu_1^2/2$ controls how fast the transition sharpens.</p>
+
+<h3>8.7 The Three Transitions Side by Side</h3>
+
+<div class="theorem">
+<strong>Summary: One phenomenon, three languages.</strong>
+
+As data accumulate ($n \to \infty$), all three frameworks exhibit a sharp transition:
+
+<table class="dictionary">
+<tr><th></th><th class="sm-col">Stat Mech</th><th class="freq-col">Frequentist</th><th class="bayes-col">Bayesian</th></tr>
+<tr><td><strong>What transitions</strong></td><td>Magnetisation $m$</td><td>Power $1-\beta$</td><td>$P(\mathcal{M}_1|\text{data})$</td></tr>
+<tr><td><strong>From → To</strong></td><td>$0 \to \pm m_0$</td><td>$\alpha \to 1$</td><td>$0.5 \to 1$</td></tr>
+<tr><td><strong>Control parameter</strong></td><td>$T$ (temperature)</td><td>$n$ (sample size)</td><td>$n$ (sample size)</td></tr>
+<tr><td><strong>Critical point</strong></td><td>$T_c$</td><td>$n^* = (z_\alpha+z_\beta)^2/\mu_1^2$</td><td>$n^* \sim 1/D_{\rm KL}$</td></tr>
+<tr><td><strong>Drives transition</strong></td><td>Free energy diff. $\Delta F$</td><td>KL divergence $D_{\rm KL}$</td><td>Log Bayes factor</td></tr>
+<tr><td><strong>Sharpness</strong></td><td>$\sim N$ (system size)</td><td>$\sim n$ (sample size)</td><td>$\sim n$ (sample size)</td></tr>
+<tr><td><strong>Finite-size rounding</strong></td><td>Crossover at $T_c \pm N^{-1/2}$</td><td>Transition width $\sim n^{-1/2}$</td><td>Transition width $\sim n^{-1/2}$</td></tr>
+</table>
+
+The mathematical identity: $n$ in statistics plays the role of $N$ (system size) in stat mech. The thermodynamic limit $N \to \infty$ is the large-sample limit $n \to \infty$. Phase transitions sharpen as $N$ grows; hypothesis tests sharpen as $n$ grows. The rate of sharpening is controlled by the KL divergence = free energy difference = error exponent.
+</div>
+
+<div class="page-nav"><button onclick="goPage(6)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(8)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-8">
+<h2 id="ch9">9. <span class="section-tag tag-all">Maximum Entropy: The Unifying Principle</span></h2>
+
+<h3>9.1 Jaynes' Maximum Entropy Formalism</h3>
+
+<p>Jaynes (1957) unified statistical mechanics and inference with a single principle: given testable information (constraints), assign the probability distribution that <em>maximises the Shannon entropy</em> subject to those constraints. This produces the least biased distribution — it assumes nothing beyond what the data tell us.</p>
+
+<div class="definition">
+<strong>Maximum Entropy Problem.</strong> Maximise:
+$$H[p] = -\sum_i p_i \ln p_i$$
+subject to: $\sum_i p_i = 1$ and $\sum_i p_i f_k(x_i) = F_k$ for $k = 1, \ldots, m$.
+
+The solution is the exponential family:
+$$p_i = \frac{1}{Z}\exp\left(-\sum_{k=1}^m \lambda_k f_k(x_i)\right)$$
+where $\lambda_k$ are the Lagrange multipliers and $Z = \sum_i \exp(-\sum_k \lambda_k f_k(x_i))$.
+</div>
+
+<h3>9.2 Three Interpretations of the Same Solution</h3>
+
+<p><strong>Statistical mechanics:</strong> Constraint = $\langle E\rangle$. Solution = Boltzmann distribution $p_i \propto e^{-\beta E_i}$. The Lagrange multiplier $\beta = 1/k_BT$ is the inverse temperature.</p>
+
+<p><strong>Frequentist:</strong> Constraint = observed sample moments. Solution = exponential family. The Lagrange multipliers are the natural parameters. The MLE finds the $\lambda_k$ that match the sample moments to the theoretical moments.</p>
+
+<p><strong>Bayesian:</strong> Constraint = prior information. The maximum entropy prior (Jeffreys prior $\pi(\theta) \propto \sqrt{\mathcal{I}(\theta)}$) is the least informative prior that respects the parameter space geometry.</p>
+
+<div class="example">
+<strong>Example 9.1 (MaxEnt distributions).</strong>
+
+<ul>
+<li>Constraint: $\langle x\rangle = \mu$, support $[0,\infty)$. MaxEnt: Exponential distribution $p(x) = \lambda e^{-\lambda x}$, $\lambda = 1/\mu$.</li>
+<li>Constraints: $\langle x\rangle = \mu$, $\langle (x-\mu)^2\rangle = \sigma^2$, support $(-\infty,\infty)$. MaxEnt: Gaussian $\mathcal{N}(\mu, \sigma^2)$.</li>
+<li>Constraints: $\langle \ln x\rangle$ and $\langle x\rangle$, support $[0,\infty)$. MaxEnt: Gamma distribution.</li>
+</ul>
+
+Each is a Boltzmann distribution with the constraint functions playing the role of "energies" and the Lagrange multipliers playing the role of "inverse temperatures."
+</div>
+
+<h3>9.3 Application to Cosmology: Generative Models</h3>
+
+<p>In the covariance paper (Munshi 2027), the generative model for the weak lensing field is a maximum-entropy model constrained by the scattering transform statistics:</p>
+
+$$p_{\rm ME}(\kappa) = \frac{1}{Z}\exp\left(-\sum_j \lambda_j S_j[\kappa]\right)$$
+
+<p>where $S_j$ are the wavelet scattering coefficients. This is precisely the Boltzmann distribution with the scattering statistics as "energies." The Lagrange multipliers $\lambda_j$ are determined by matching the scattering statistics of the generated fields to those of the training simulations.</p>
+
+<p>The maximum-entropy model is the <em>least biased</em> random field consistent with the measured non-Gaussian statistics — it assumes no structure beyond what the scattering transform captures. This is Jaynes' principle applied to cosmological field generation.</p>
+
+<div class="page-nav"><button onclick="goPage(7)">&larr; Previous</button><span class="page-info">Page 9 of 17</span><button onclick="goPage(9)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-9">
+<h2 id="ch10">10. <span class="section-tag tag-all">Worked Examples</span></h2>
+
+<h3>10.1 The Coin Flip: All Three Perspectives</h3>
+
+<p>Flip a coin $n$ times, observe $k$ heads. Is the coin fair?</p>
+
+<div class="example">
+<strong>Frequentist:</strong> $H_0: p = 1/2$. MLE: $\hat p = k/n$. Test statistic: $Z = (k/n - 1/2)/\sqrt{1/(4n)}$. Reject $H_0$ at level $\alpha$ if $|Z| > z_{\alpha/2}$. Confidence interval: $\hat p \pm z_{\alpha/2}\sqrt{\hat p(1-\hat p)/n}$.
+
+Fisher information: $\mathcal{I}(p) = 1/[p(1-p)]$. At $p=1/2$: $\mathcal{I} = 4$. Cramér-Rao: $\mathrm{Var}(\hat p) \geq 1/(4n)$.
+</div>
+
+<div class="example">
+<strong>Bayesian:</strong> Prior: $p \sim \text{Beta}(1,1)$ (uniform). Posterior: $p|\text{data} \sim \text{Beta}(1+k, 1+n-k)$.
+
+Posterior mean: $(1+k)/(2+n) \to k/n$ for large $n$.
+
+Evidence for fair coin ($\mathcal{M}_1: p=1/2$) vs biased ($\mathcal{M}_2: p\sim\text{Beta}(1,1)$):
+$$B_{12} = \frac{(1/2)^n}{\int_0^1 p^k(1-p)^{n-k}\,dp} = \frac{(1/2)^n}{B(k+1,n-k+1)} = \frac{(n+1)!}{2^n\,k!\,(n-k)!}$$
+</div>
+
+<div class="example">
+<strong>Statistical mechanics:</strong> Map $s_i = 2x_i - 1 = \pm 1$ (Ising spins). Magnetisation $m = (2k-n)/n$. The coin is a paramagnet in a field $h$ where $p = e^{\beta h}/(e^{\beta h}+e^{-\beta h})$.
+
+Free energy per spin: $f = -\beta^{-1}\ln(2\cosh\beta h)$.
+
+Susceptibility: $\chi = \partial m/\partial h = \beta(1-m^2) = 4\beta p(1-p)$.
+
+The Fisher information $\mathcal{I}(p) = 1/[p(1-p)] = 4\beta/\chi$ — the inverse susceptibility.
+
+Testing $p = 1/2$ (fair coin) is testing $h = 0$ (zero field). The magnetisation $m$ is the order parameter. The rate function for the empirical magnetisation (Appendix A) is:
+$$I(m) = \frac{1+m}{2}\ln\frac{1+m}{2p} + \frac{1-m}{2}\ln\frac{1-m}{2(1-p)}$$
+which is the KL divergence — the "cost" of seeing atypical magnetisation.
+</div>
+
+<canvas id="canvasCoin" width="700" height="350"></canvas>
+<div class="canvas-controls">
+<button onclick="updateCoin(10)">n=10</button>
+<button onclick="updateCoin(50)" class="active">n=50</button>
+<button onclick="updateCoin(200)">n=200</button>
+<button onclick="updateCoin(1000)">n=1000</button>
+</div>
+<script>
+function updateCoin(n) {
+    const c = document.getElementById('canvasCoin');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    document.querySelectorAll('#canvasCoin ~ .canvas-controls button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const p0 = 0.5; // null hypothesis
+    const p_true = 0.6; // true value
+
+    // Left panel: Sampling distribution (Frequentist)
+    const lx = 20, lw = 210, ly = 40, lh = 260;
+    ctx.fillStyle = '#8e44ad';
+    ctx.font = 'bold 11px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('Frequentist: Sampling Dist.', lx + lw/2, 25);
+
+    // Draw binomial distribution
+    const sigma = Math.sqrt(p_true*(1-p_true)/n);
+    const dp = 4*sigma;
+    const pmin = Math.max(0, p_true - dp), pmax = Math.min(1, p_true + dp);
+    const npts = 100;
+
+    let maxPdf = 0;
+    for(let i = 0; i <= npts; i++){
+        const p = pmin + (pmax-pmin)*i/npts;
+        const pdf = Math.exp(-0.5*((p-p_true)/sigma)**2)/(sigma*Math.sqrt(2*Math.PI));
+        maxPdf = Math.max(maxPdf, pdf);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx, ly+lh); ctx.lineTo(lx+lw, ly+lh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly+lh); ctx.stroke();
+
+    // Curve
+    ctx.strokeStyle = '#8e44ad';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i <= npts; i++){
+        const p = pmin + (pmax-pmin)*i/npts;
+        const pdf = Math.exp(-0.5*((p-p_true)/sigma)**2)/(sigma*Math.sqrt(2*Math.PI));
+        const x = lx + lw*i/npts;
+        const y = ly + lh*(1 - pdf/maxPdf*0.9);
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // CR bound
+    ctx.fillStyle = '#666';
+    ctx.font = '9px Georgia';
+    ctx.fillText('σ² ≥ 1/nI = '+(1/(4*n)).toFixed(5), lx+lw/2, ly+lh+25);
+    ctx.fillText('p̂', lx+lw/2, ly+lh+13);
+
+    // Middle panel: Posterior (Bayesian)
+    const mx = 250, mw = 210;
+    ctx.fillStyle = '#2e86c1';
+    ctx.font = 'bold 11px Georgia';
+    ctx.fillText('Bayesian: Posterior', mx + mw/2, 25);
+
+    // Beta posterior with k = round(n*p_true)
+    const k = Math.round(n * p_true);
+    const a = 1 + k, b = 1 + n - k;
+    // Beta pdf approximated by Gaussian for display
+    const mu_post = a/(a+b);
+    const sig_post = Math.sqrt(a*b/((a+b)**2*(a+b+1)));
+
+    let maxPost = 0;
+    for(let i = 0; i <= npts; i++){
+        const p = pmin + (pmax-pmin)*i/npts;
+        const pdf = Math.exp(-0.5*((p-mu_post)/sig_post)**2)/(sig_post*Math.sqrt(2*Math.PI));
+        maxPost = Math.max(maxPost, pdf);
+    }
+
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mx, ly+lh); ctx.lineTo(mx+mw, ly+lh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx, ly); ctx.lineTo(mx, ly+lh); ctx.stroke();
+
+    // Prior (flat)
+    ctx.strokeStyle = '#aaa';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(mx, ly+lh-lh*0.05); ctx.lineTo(mx+mw, ly+lh-lh*0.05); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#aaa';
+    ctx.font = '9px Georgia';
+    ctx.fillText('Prior', mx+mw-15, ly+lh-lh*0.05-5);
+
+    // Posterior
+    ctx.strokeStyle = '#2e86c1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i <= npts; i++){
+        const p = pmin + (pmax-pmin)*i/npts;
+        const pdf = Math.exp(-0.5*((p-mu_post)/sig_post)**2)/(sig_post*Math.sqrt(2*Math.PI));
+        const x = mx + mw*i/npts;
+        const y = ly + lh*(1 - pdf/maxPost*0.9);
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '9px Georgia';
+    ctx.fillText('μ_post = '+mu_post.toFixed(3)+' ± '+sig_post.toFixed(4), mx+mw/2, ly+lh+25);
+    ctx.fillText('θ', mx+mw/2, ly+lh+13);
+
+    // Right panel: Rate function (StatMech/LDP)
+    const rx = 480, rw = 210;
+    ctx.fillStyle = '#c0392b';
+    ctx.font = 'bold 11px Georgia';
+    ctx.fillText('Stat Mech: Rate Function', rx + rw/2, 25);
+
+    // Rate function I(p) = p ln(p/p0) + (1-p) ln((1-p)/(1-p0))
+    let maxI = 0;
+    for(let i = 0; i <= npts; i++){
+        const p = 0.01 + 0.98*i/npts;
+        const I = p*Math.log(p/p_true) + (1-p)*Math.log((1-p)/(1-p_true));
+        maxI = Math.max(maxI, I);
+    }
+    maxI = Math.min(maxI, 2);
+
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, ly+lh); ctx.lineTo(rx+rw, ly+lh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, ly); ctx.lineTo(rx, ly+lh); ctx.stroke();
+
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i <= npts; i++){
+        const p = 0.01 + 0.98*i/npts;
+        const I = p*Math.log(p/p_true) + (1-p)*Math.log((1-p)/(1-p_true));
+        const x = rx + rw*(p-0.01)/0.98;
+        const y = ly + lh*(1 - Math.min(I,maxI)/maxI*0.9);
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // Mark minimum at p_true
+    const xmin = rx + rw*(p_true-0.01)/0.98;
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath(); ctx.arc(xmin, ly+lh, 4, 0, 2*Math.PI); ctx.fill();
+
+    ctx.fillStyle = '#666';
+    ctx.font = '9px Georgia';
+    ctx.fillText('I(p) = KL(p||p_true)', rx+rw/2, ly+lh+25);
+    ctx.fillText('p', rx+rw/2, ly+lh+13);
+    ctx.fillText('P(p̂≈p) ~ e^{-nI(p)}', rx+rw/2, ly+lh+37);
+
+    // Title with n
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('n = '+n+' coin flips (true p = 0.6)', W/2, H-5);
+}
+updateCoin(50);
+</script>
+
+<h3>10.2 Gaussian Mean Estimation: The Complete Correspondence</h3>
+
+<div class="derivation">
+<strong>Setup.</strong> $x_1, \ldots, x_n \sim \mathcal{N}(\mu, 1)$. Estimate $\mu$.
+
+<strong>Frequentist:</strong>
+<ul>
+<li>MLE: $\hat\mu = \bar x$</li>
+<li>Fisher info: $\mathcal{I}(\mu) = 1$, so $n\mathcal{I} = n$</li>
+<li>$\mathrm{Var}(\hat\mu) = 1/n$ (saturates Cramér-Rao)</li>
+<li>95% CI: $\bar x \pm 1.96/\sqrt{n}$</li>
+</ul>
+
+<strong>Bayesian</strong> (flat prior):
+<ul>
+<li>Posterior: $\mu|\mathbf{x} \sim \mathcal{N}(\bar x, 1/n)$</li>
+<li>MAP = $\bar x$ = MLE</li>
+<li>95% credible interval: $\bar x \pm 1.96/\sqrt{n}$ (identical to CI)</li>
+<li>Evidence: $\mathcal{Z} \propto e^{-n\bar x^2/2}/\sqrt{n}$</li>
+</ul>
+
+<strong>Statistical mechanics:</strong>
+<ul>
+<li>Map: "energy" $E(\mu) = \frac{1}{2}\sum(x_i-\mu)^2 = \frac{n}{2}(\mu - \bar x)^2 + \text{const}$</li>
+<li>"Inverse temperature" $\beta = 1$ (the precision)</li>
+<li>Partition function: $Z = \int e^{-E(\mu)}\,d\mu = \sqrt{2\pi/n}\,e^{-\text{const}}$</li>
+<li>Equilibrium: $\mu_{\rm eq} = \bar x$ (minimum energy = MLE = MAP)</li>
+<li>Fluctuations: $\langle(\Delta\mu)^2\rangle = 1/n = k_BT/\kappa$ where $\kappa = n$ is the "spring constant"</li>
+<li>Free energy: $F = -\ln Z = \frac{1}{2}\ln n + \text{const} = -\ln\mathcal{Z} + \text{const}$</li>
+</ul>
+
+The three frameworks give <strong>identical</strong> results: the same point estimate $\bar x$, the same uncertainty $1/\sqrt{n}$, and the same interval.
+</div>
+
+<div class="page-nav"><button onclick="goPage(8)">&larr; Previous</button><span class="page-info">Page 10 of 17</span><button onclick="goPage(10)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-10">
+<h2 id="ch11">11. Applications to Cosmology</h2>
+
+<h3>11.1 The Cosmological Likelihood</h3>
+
+<p>For a Gaussian random field with power spectrum $C_\ell(\theta)$ and measured spectrum $\hat C_\ell$:</p>
+
+$$\ln L(\theta) = -\frac{1}{2}\sum_\ell (2\ell+1)f_{\rm sky}\left[\frac{\hat C_\ell}{C_\ell(\theta)} + \ln C_\ell(\theta) - \ln \hat C_\ell\right]$$
+
+<p><strong>Stat mech mapping:</strong> Each multipole $\ell$ contributes an "energy" $E_\ell = \hat C_\ell/C_\ell + \ln C_\ell$. The sum is the total "Hamiltonian." The number of "degrees of freedom" per multipole is $(2\ell+1)f_{\rm sky}$ — this is the "number of particles" at scale $\ell$.</p>
+
+<h3>11.2 The Covariance Problem in Three Languages</h3>
+
+<table class="dictionary">
+<tr><th>Concept</th><th>Stat Mech</th><th>Frequentist</th><th>Bayesian</th></tr>
+<tr><td>Sample covariance noise</td><td>Finite-size fluctuations in thermodynamic quantities</td><td>Wishart noise, Hartlap bias</td><td>Sellentin-Heavens Student-$t$ correction</td></tr>
+<tr><td>Generative model</td><td>Maximum-entropy ensemble</td><td>Nonparametric density estimation</td><td>Prior predictive distribution</td></tr>
+<tr><td>Data compression</td><td>Coarse-graining / RG</td><td>Sufficient statistics, MOPED</td><td>Dimensionality reduction of posterior</td></tr>
+<tr><td>$N_s \to \infty$</td><td>Thermodynamic limit</td><td>Consistency of covariance</td><td>Exact posterior recovery</td></tr>
+</table>
+
+<h3>11.3 Fisher Information as the Cosmological Figure of Merit</h3>
+
+<p>The Dark Energy Task Force Figure of Merit is $\mathrm{FoM} = \sqrt{\det \mathbf{F}}$ where $\mathbf{F}$ is the Fisher matrix. In stat mech language, this is the square root of the determinant of the susceptibility matrix — it measures the total "stiffness" of the parameter constraints. A larger FoM means the system is more "rigid" (less susceptible to fluctuations in the parameters).</p>
+
+<div class="page-nav"><button onclick="goPage(9)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(11)">Next &rarr;</button></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- NEW CHAPTER: LDP FOR COSMOLOGICAL DENSITY -->
+<!-- ============================================================ -->
+<div class="page" id="page-11">
+<h2 id="ch13">13. <span class="section-tag tag-all">LDP for the Cosmological Density Field</span></h2>
+
+<h3>13.1 The Problem: Predicting the Density PDF</h3>
+
+<p>The cosmic density field $\rho(\mathbf{x})$ starts Gaussian (from inflation) and evolves under gravity into the nonlinear cosmic web of voids, filaments, walls, and halos. The one-point probability density function $P(\rho)$ encodes cosmological information beyond the power spectrum. Can we predict it from first principles?</p>
+
+<p><strong>Standard perturbation theory</strong> (SPT) expands $\delta = \delta^{(1)} + \delta^{(2)} + \delta^{(3)} + \cdots$ and truncates. This breaks down when $\delta \gtrsim 1$ — which is precisely where the interesting non-Gaussian information lives.</p>
+
+<p><strong>Large deviation theory</strong> provides a completely different approach that is <em>nonlinear but non-perturbative</em>. This distinction is crucial and often misunderstood.</p>
+
+<div class="theorem">
+<strong>Key Insight (Bernardeau 1994; Valageas 2002; Uhlemann+ 2016).</strong> The LDP rate function for the nonlinear density $\rho$ can be computed <em>exactly</em> (to leading exponential order) from two ingredients:
+<ol>
+<li>The Gaussian rate function of the initial (linear) density: $\Psi_L(\delta_L) = \delta_L^2/(2\sigma_L^2)$</li>
+<li>The nonlinear mapping from initial to final density: $\rho = \mathcal{SC}(\delta_L)$ (spherical collapse)</li>
+</ol>
+The contraction principle then gives: $\Psi_{\rm NL}(\rho) = \inf_{\delta_L : \mathcal{SC}(\delta_L) = \rho}\,\Psi_L(\delta_L)$
+</div>
+
+<h3>13.2 Why This is NOT Perturbative</h3>
+
+<div class="derivation">
+<strong>Perturbation theory</strong> expands around $\delta = 0$ and truncates:
+$$\delta_{\rm NL} = \delta_L + \frac{17}{21}\delta_L^2 + \cdots$$
+This Taylor series diverges for $|\delta| \gtrsim 1$. It cannot predict voids ($\rho \to 0$) or collapsed halos ($\rho \gg 1$).
+
+<strong>The LDP</strong> uses the <em>full</em> spherical collapse mapping $\rho(\delta_L)$, which is a nonlinear ODE solution — not a Taylor expansion. It correctly maps:
+<ul>
+<li>$\delta_L = 0 \to \rho = 1$ (mean density)</li>
+<li>$\delta_L = -1.5 \to \rho \approx 0.08$ (deep void)</li>
+<li>$\delta_L = +1.686 \to \rho \to \infty$ (halo collapse)</li>
+</ul>
+
+The <em>only</em> approximation is that $\sigma_L^2$ is small enough for the leading exponential to dominate. But the mapping itself is <strong>exact and fully nonlinear</strong>. This is why Uhlemann+ (2016) could predict the PDF of $\log\rho$ from $\rho = 0.01$ to $\rho = 100$ — far beyond the reach of perturbation theory.
+</div>
+
+<div class="remark">
+<strong>Analogy:</strong> In quantum mechanics, the WKB approximation uses the full classical potential $V(x)$ — not a Taylor expansion of it. The approximation is in $\hbar \to 0$ (the semiclassical limit), not in $V$ being small. Similarly, the cosmological LDP uses the full spherical collapse — the approximation is in $\sigma_L \to 0$, not in $\delta$ being small.
+</div>
+
+<h3>13.3 The Spherical Collapse Model</h3>
+
+<p>For an Einstein-de Sitter universe, an initially overdense spherical region evolves according to:</p>
+
+$$\delta_L \quad\xrightarrow{\text{gravity}}\quad \rho(\delta_L) = \left(1 - \frac{\delta_L}{\delta_c}\right)^{-\delta_c}$$
+
+<p>where $\delta_c = 1.6865$ is the critical linear overdensity for collapse. This fitting formula (Bernardeau 1994) captures the exact parametric solution to within $\sim 1\%$:</p>
+
+<div class="derivation">
+<strong>Exact parametric solution (overdense, $\delta_L > 0$):</strong>
+$$\delta_L = \frac{3}{5}\left(\frac{3}{4}\right)^{2/3}(\theta - \sin\theta)^{2/3}$$
+$$\rho = \frac{9(\theta - \sin\theta)^2}{2(1 - \cos\theta)^3}$$
+
+<strong>Underdense ($\delta_L < 0$, hyperbolic):</strong>
+$$\delta_L = -\frac{3}{5}\left(\frac{3}{4}\right)^{2/3}(\sinh\eta - \eta)^{2/3}$$
+$$\rho = \frac{9(\sinh\eta - \eta)^2}{2(\cosh\eta - 1)^3}$$
+
+At $\theta = 2\pi$ (turnaround and collapse), $\delta_L = \delta_c = 1.6865$ and $\rho \to \infty$.
+</div>
+
+<h3>13.4 The Contraction Principle: From Linear to Nonlinear</h3>
+
+<div class="derivation">
+<strong>Full derivation.</strong> The initial density field $\delta_L$ is Gaussian with variance $\sigma_L^2(R, z)$ on scale $R$ at redshift $z$. Its PDF satisfies the LDP:
+$$P(\delta_L) = \frac{1}{\sqrt{2\pi\sigma_L^2}}\exp\left(-\frac{\delta_L^2}{2\sigma_L^2}\right) \asymp \exp\left(-\frac{1}{\sigma_L^2}\cdot\frac{\delta_L^2}{2}\right)$$
+
+The driving parameter is $\epsilon = \sigma_L^2 \to 0$ (large scales or high redshift). The rate function is:
+$$\Psi_L(\delta_L) = \frac{\delta_L^2}{2}$$
+
+Now apply the <strong>contraction principle</strong>. Since $\rho = \mathcal{SC}(\delta_L)$ is a continuous, monotonic function, the rate function of $\rho$ is:
+$$\Psi_{\rm NL}(\rho) = \inf_{\delta_L : \mathcal{SC}(\delta_L) = \rho} \Psi_L(\delta_L) = \Psi_L\big(\delta_L(\rho)\big) = \frac{[\delta_L(\rho)]^2}{2}$$
+
+where $\delta_L(\rho)$ is the inverse spherical collapse:
+$$\delta_L(\rho) = \delta_c\left(1 - \rho^{-1/\delta_c}\right)$$
+
+The full nonlinear PDF is then:
+$$\boxed{P(\rho) = \frac{1}{\sqrt{2\pi\sigma_L^2}}\left|\frac{d\delta_L}{d\rho}\right|\exp\left(-\frac{[\delta_L(\rho)]^2}{2\sigma_L^2}\right)}$$
+
+where the Jacobian is:
+$$\left|\frac{d\delta_L}{d\rho}\right| = \frac{1}{\delta_c}\rho^{-1/\delta_c - 1} \approx 0.593\,\rho^{-1.593}$$
+
+This is <strong>exact to leading exponential order</strong> for all $\rho > 0$, including deep voids and massive halos. $\square$
+</div>
+
+<h3>13.5 The Cumulant Generating Function</h3>
+
+<p>By Varadhan's lemma (Appendix D), the scaled cumulant generating function (SCGF) is the Legendre transform of the rate function:</p>
+
+$$\varphi(\lambda) = \sup_\rho\left[\lambda\rho - \Psi_{\rm NL}(\rho)\right]$$
+
+<p>This is the same Legendre duality we saw in Chapter 7. The SCGF generates the cumulants of $\rho$:</p>
+
+$$\langle\rho^n\rangle_c \sim \sigma_L^{2(n-1)} \cdot S_n$$
+
+<p>where $S_n$ are the reduced cumulants (hierarchical amplitudes). These match the perturbation theory results at tree level — but the LDP gets them all from a single function $\Psi_{\rm NL}(\rho)$, without summing Feynman diagrams.</p>
+
+<h3>13.6 Where the LDP Breaks Down</h3>
+
+<div class="definition">
+<strong>Regime of validity and limitations:</strong>
+<ol>
+<li><strong>Shell crossing / multi-streaming:</strong> Inside collapsed halos, dark matter streams cross and the mapping $\delta_L \to \rho$ is no longer one-to-one. The contraction principle needs a unique inverse. This limits the LDP to $\rho \lesssim 100$–$200$ at the relevant smoothing scales.</li>
+<li><strong>Non-spherical dynamics:</strong> The cosmic web contains filaments and walls that are not spherical. For the 1-point PDF smoothed in spheres, this is a subleading correction (Uhlemann+ 2016 showed $\lesssim 5\%$). For the full field morphology, it matters.</li>
+<li><strong>Correlations between cells:</strong> The LDP gives the 1-point PDF beautifully, but the joint PDF of densities in $N$ cells needs the $N$-dimensional rate function $\Psi(\rho_1, \ldots, \rho_N)$, which requires the initial covariance structure.</li>
+<li><strong>Very small $R$:</strong> When $\sigma_L(R) \gtrsim 1$, the subleading corrections to the LDP become important. In practice, the LDP works well for $\sigma_L \lesssim 0.5$–$1$ (mildly nonlinear scales).</li>
+</ol>
+</div>
+
+<div class="page-nav"><button onclick="goPage(10)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(12)">Next &rarr;</button></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- NEW CHAPTER: 2D/3D VISUALISATIONS AND CODE -->
+<!-- ============================================================ -->
+<div class="page" id="page-12">
+<h2 id="ch14">14. Visualising the LDP: 2D Density Fields and Rare Events</h2>
+
+<h3>14.1 Linear vs Nonlinear: The Cosmic Web Emerges</h3>
+
+<p>The figures below show the initial Gaussian field (left), the evolved nonlinear field from a 2D PM N-body simulation (centre), and a colour-coded map of rare events (right: voids in blue, halos in red).</p>
+
+<div class="remark">
+The linear field looks like random noise. After gravitational evolution, the same field develops filaments, walls, voids, and collapsed halos — all of which the LDP predicts through the spherical collapse mapping. The rare events (deep voids and massive halos) are in the tails of the PDF where the rate function $\Psi(\rho)$ controls the probability.
+</div>
+
+<h3>14.2 The Contraction Principle — Visually</h3>
+
+<p>The contraction principle is best understood as a three-panel diagram:</p>
+
+<ol>
+<li><strong>Left:</strong> The Gaussian rate function $\Psi_L(\delta_L) = \delta_L^2/(2\sigma_L^2)$ — a parabola, symmetric around zero.</li>
+<li><strong>Centre:</strong> The spherical collapse mapping $\rho(\delta_L)$ — monotonically increasing, diverging at $\delta_c$.</li>
+<li><strong>Right:</strong> The nonlinear rate function $\Psi_{\rm NL}(\rho)$ — obtained by "pushing" the parabola through the nonlinear mapping. It is <em>asymmetric</em>: voids ($\rho \ll 1$) have a higher rate function than halos ($\rho \gg 1$), because the spherical collapse mapping compresses the underdense side more than the overdense side.</li>
+</ol>
+
+<p>This asymmetry is <strong>physical</strong>: it is easier for gravity to create a halo ($\rho = 10$) than to evacuate a void to the same contrast ($\rho = 0.1$), because gravitational collapse is a runaway process while void expansion is self-limiting.</p>
+
+<h3>14.3 Runnable Python Code</h3>
+
+<p>The following code generates all the figures. It runs on a laptop (no GPU needed, $\sim 30$ seconds):</p>
+
+<div class="definition">
+<strong>Code: <code>ldp_cosmology.py</code></strong> — available in the lecture notes package.
+
+<pre style="background:#1c2833; color:#aed6f1; padding:12px; border-radius:6px; font-size:0.82em; overflow-x:auto;">
+<code># Key functions:
+
+def spherical_collapse(delta_L):
+    """Map linear -> nonlinear density.
+    rho = (1 - delta_L/delta_c)^(-delta_c), delta_c = 1.6865"""
+    nu_c = 1.6865
+    return (1 - delta_L/nu_c)**(-nu_c)
+
+def rate_function_NL(rho, sigma_L):
+    """LDP rate function via contraction principle.
+    Psi(rho) = delta_L(rho)^2 / (2 sigma_L^2)"""
+    nu_c = 1.6865
+    delta_L = nu_c * (1 - rho**(-1.0/nu_c))  # inverse SC
+    return delta_L**2 / (2 * sigma_L**2)
+
+def density_pdf_ldp(rho, sigma_L):
+    """Predict P(rho) from the LDP."""
+    nu_c = 1.6865
+    delta_L = nu_c * (1 - rho**(-1.0/nu_c))
+    jacobian = rho**(-1.0/nu_c - 1.0)
+    P_G = np.exp(-delta_L**2 / (2*sigma_L**2))
+    P_G /= np.sqrt(2*np.pi*sigma_L**2)
+    return P_G * jacobian
+
+# Generate 200 N-body maps, measure PDF, compare with LDP
+rho_maps = [pm_nbody_2d(128, seed=i) for i in range(200)]
+all_rho = np.concatenate([m.ravel() for m in rho_maps])
+sigma_eff = np.std(np.log(all_rho))
+
+# Plot
+rho_arr = np.logspace(-2, 2, 500)
+plt.loglog(rho_arr, density_pdf_ldp(rho_arr, sigma_eff))
+plt.hist(all_rho, bins=100, density=True, alpha=0.5)
+</code></pre>
+</div>
+
+<h3>14.4 The Log-Density Field</h3>
+
+<p>Uhlemann+ (2016) showed that the PDF of $A = \ln\rho$ is <em>much closer to Gaussian</em> than the PDF of $\rho$ itself. This is because the spherical collapse mapping is approximately exponential: $\rho \approx e^{\delta_c \cdot \delta_L/\sigma_L}$ for moderate $\delta_L$.</p>
+
+<p>The rate function in log-density space is:</p>
+$$\Psi_{\ln\rho}(A) = \frac{[\delta_c(1 - e^{-A/\delta_c})]^2}{2}$$
+
+<p>which is nearly quadratic for $|A| \lesssim 2$ — explaining why $\ln\rho$ looks almost Gaussian. The deviations from Gaussianity (skewness, kurtosis) are controlled by higher-order terms in the Taylor expansion of $\Psi_{\ln\rho}$ around $A = 0$.</p>
+
+<div class="page-nav"><button onclick="goPage(11)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(13)">Next &rarr;</button></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- NEW CHAPTER: FINANCE AND EXTREME WEATHER -->
+<!-- ============================================================ -->
+<div class="page" id="page-13">
+<h2 id="ch15">15. <span class="section-tag tag-all">Cross-Disciplinary: Finance, Weather, and Cosmology</span></h2>
+
+<h3>15.1 The Universal Structure</h3>
+
+<p>Large deviation theory provides the same mathematical framework for rare events in three very different fields. The common structure is:</p>
+
+<table class="dictionary">
+<tr><th>Element</th><th>Cosmology</th><th>Finance</th><th>Climate</th></tr>
+<tr><td>Random variable</td><td>Matter density $\rho$</td><td>Portfolio return $r$</td><td>Temperature anomaly $T$</td></tr>
+<tr><td>Driving parameter $\epsilon$</td><td>$\sigma_L^2 \to 0$ (large scale)</td><td>$1/N$ (portfolio size)</td><td>$1/\tau$ (averaging time)</td></tr>
+<tr><td>Rate function $I(x)$</td><td>$\delta_L(\rho)^2/(2\sigma_L^2)$</td><td>Cramér rate of returns</td><td>Rate of temp. persistence</td></tr>
+<tr><td>"Collapse" mapping</td><td>Spherical collapse</td><td>Fat-tailed transformation</td><td>Climate nonlinearity</td></tr>
+<tr><td>Rare event</td><td>Void / massive halo</td><td>Market crash / bubble</td><td>Heatwave / cold spell</td></tr>
+<tr><td>What LDT predicts</td><td>Tail of density PDF</td><td>VaR, expected shortfall</td><td>Return time of extremes</td></tr>
+</table>
+
+<h3>15.2 Financial Markets: Crashes as Large Deviations</h3>
+
+<p>Stock returns $r_t$ have <strong>fat tails</strong> — extreme events are far more common than a Gaussian model predicts. The rate function reveals this:</p>
+
+<div class="derivation">
+<strong>Gaussian returns:</strong> $I_{\rm Gauss}(r) = r^2/(2\sigma^2)$ — the tails decay as $e^{-r^2}$. A 10$\sigma$ event has probability $\sim e^{-50} \approx 10^{-22}$.
+
+<strong>Fat-tailed (Student-$t$) returns:</strong> $I_{\rm fat}(r) \sim \frac{\nu+1}{2}\ln(1 + r^2/\nu)$ — the tails decay only as a power law $\sim r^{-(\nu+1)}$. With $\nu = 3$, a 10$\sigma$ event has probability $\sim 10^{-4}$ — a hundred billion times more likely than the Gaussian predicts.
+
+<strong>The condensation phenomenon:</strong> For fat-tailed distributions, large deviations of a sum $S_n = \sum X_i$ are "concentrated" — a single extreme event dominates the entire sum rather than many moderate deviations contributing equally. This is why a market crash is typically caused by a single catastrophic day, not a gradual decline — the mathematics of heavy tails guarantees concentration.
+
+<strong>Cosmological analogue:</strong> The formation of a massive cluster is similarly "concentrated" — the density peak in the initial conditions that seeds the cluster is a single rare Gaussian fluctuation, not a superposition of many small ones. The rate function $\Psi(\rho) = \delta_L(\rho)^2/2$ is the "cost" of that single rare fluctuation.
+</div>
+
+<div class="example">
+<strong>Example 15.1 (Value at Risk).</strong> A portfolio manager wants $P(\text{loss} > L) < 0.01$.
+
+Gaussian model: $L_{0.01} = 2.33\sigma$ (the 99% VaR). For a \$100M portfolio with $\sigma = 2\%$/day, $L = \$4.66$M.
+
+LDT with Student-$t$ ($\nu = 4$): Solve $e^{-nI(L)} = 0.01$, giving $L = 4.6\sigma = \$9.2$M — almost double the Gaussian estimate. The 2008 financial crisis demonstrated that the fat-tailed estimate is closer to reality.
+</div>
+
+<h3>15.3 Extreme Weather: Heatwaves as Large Deviations</h3>
+
+<p>Ragone &amp; Bouchet (2019) and Gálfi, Lucarini &amp; Wouters (2019) applied <strong>Donsker-Varadhan large deviation theory</strong> to climate models, treating heatwaves as rare events in time-averaged temperature:</p>
+
+<div class="derivation">
+<strong>Setup.</strong> Let $T_\tau = \frac{1}{\tau}\int_0^\tau T(t)\,dt$ be the temperature averaged over time $\tau$. For large $\tau$:
+$$P(T_\tau \approx T) \asymp e^{-\tau\, I(T)}$$
+
+The rate function $I(T)$ is computed from the SCGF:
+$$\lambda(\theta) = \lim_{\tau\to\infty}\frac{1}{\tau}\ln\langle e^{\theta\tau T_\tau}\rangle, \qquad I(T) = \sup_\theta[\theta T - \lambda(\theta)]$$
+
+<strong>Key results:</strong>
+<ul>
+<li>The rate function is <em>not</em> parabolic — it has an asymmetric shape, with the warm tail (heatwaves) being shallower than the cold tail (cold spells).</li>
+<li>Under $4\times\text{CO}_2$ forcing, the rate function <em>widens</em> — meaning extreme events become less rare. The return time of a heatwave that occurs once per century in the pre-industrial climate drops to once per decade.</li>
+<li>The <strong>instanton</strong> — the most likely trajectory leading to a heatwave — reveals the dynamical mechanism: atmospheric blocking patterns that trap warm air.</li>
+</ul>
+</div>
+
+<div class="example">
+<strong>Example 15.2 (Return times).</strong> A heatwave with $T_\tau = T^*$ has return time:
+$$\tau_{\rm return}(T^*) \sim e^{\tau I(T^*)}$$
+
+Xie+ (2026) showed that the <strong>Landau distribution</strong> (from plasma physics!) fits extreme precipitation better than standard extreme value distributions at 93% of global stations. The connection to cosmology is striking: the Landau distribution arises from energy loss in thin targets (Landau 1944), which has the same mathematical structure as matter accumulation in gravitational collapse — both are convolutions of exponential and power-law processes.
+</div>
+
+<h3>15.4 The Deep Connection: Why the Same Mathematics?</h3>
+
+<p>All three systems share:</p>
+<ol>
+<li><strong>Many degrees of freedom:</strong> $\sim 10^{80}$ dark matter particles, $\sim 10^4$ stocks, $\sim 10^{18}$ air molecules.</li>
+<li><strong>Nonlinear dynamics:</strong> Gravitational collapse, herding behaviour, atmospheric convection — all produce heavy tails from initially Gaussian (or near-Gaussian) fluctuations.</li>
+<li><strong>A "contraction principle":</strong> A nonlinear mapping transforms the statistics. In cosmology, it's spherical collapse. In finance, it's the nonlinear response of portfolio value to correlated defaults. In climate, it's the nonlinear dynamics of blocking patterns.</li>
+<li><strong>The rate function controls everything:</strong> Its minimum is the "equilibrium" (mean density, expected return, average temperature). Its curvature is the susceptibility (Fisher information, volatility, climate sensitivity). Its tails govern the rare events that matter most.</li>
+</ol>
+
+<div class="remark">
+<strong>A cosmologist's insight for finance:</strong> The Dodelson-Schneider effect — where finite simulation ensembles bias the covariance matrix — has a direct analogue in risk management: estimating portfolio covariance from finite historical data underestimates tail risk. The Sellentin-Heavens Student-$t$ correction (marginalising over covariance uncertainty) is the financial analyst's correction for estimation risk. The generative covariance approach in the MNRAS paper is conceptually identical to Monte Carlo VaR with synthetic scenarios.
+</div>
+
+<div class="page-nav"><button onclick="goPage(12)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(14)">Next &rarr;</button></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- NEW CHAPTER: NONLINEAR REGIME -->
+<!-- ============================================================ -->
+<div class="page" id="page-14">
+<h2 id="ch16">16. The Nonlinear Regime: Beyond Perturbation Theory</h2>
+
+<h3>16.1 The Hierarchy of Approximations</h3>
+
+<p>To appreciate what the LDP achieves, it helps to see where it sits relative to other methods:</p>
+
+<table class="dictionary">
+<tr><th>Method</th><th>Validity</th><th>What it predicts</th><th>Key limitation</th></tr>
+<tr><td>Linear theory</td><td>$\delta \ll 1$</td><td>$P(\delta) = \mathcal{N}(0,\sigma^2)$</td><td>No skewness, kurtosis</td></tr>
+<tr><td>SPT (1-loop)</td><td>$\delta \lesssim 0.5$</td><td>$S_3 = 34/7$ (tree-level)</td><td>Diverges for $\delta > 1$</td></tr>
+<tr><td>Edgeworth expansion</td><td>Weak non-Gaussianity</td><td>$P = \mathcal{N}(1 + S_3 H_3/6 + \cdots)$</td><td>Negative PDF in tails</td></tr>
+<tr><td><strong>LDP + Sph. Collapse</strong></td><td><strong>$\sigma_L \lesssim 1$, all $\rho$</strong></td><td><strong>Full PDF including tails</strong></td><td><strong>Shell crossing; 1-point only</strong></td></tr>
+<tr><td>N-body simulation</td><td>All regimes</td><td>Everything</td><td>Expensive ($10^{10}$ particles)</td></tr>
+</table>
+
+<h3>16.2 Why SPT Fails and LDP Succeeds</h3>
+
+<div class="derivation">
+<strong>SPT for the density PDF.</strong> At tree level, $\delta = \delta_L + (17/21)\delta_L^2 + \cdots$. The PDF is:
+$$P(\delta) = P_G(\delta_L(\delta)) \left|\frac{d\delta_L}{d\delta}\right|$$
+where $\delta_L(\delta) = \delta - (17/21)\delta^2 + \cdots$ (perturbative inversion). This gives:
+$$P(\delta) \approx \frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{[\delta - (17/21)\delta^2]^2}{2\sigma^2}\right)\left|1 - \frac{34}{21}\delta\right|$$
+
+This diverges for $\delta = 21/34 \approx 0.62$ (the Jacobian vanishes) and predicts negative density for $\delta < -1$. It's <em>qualitatively wrong</em> in the tails.
+
+<strong>LDP with spherical collapse.</strong> Replace the perturbative inversion with the exact spherical collapse inverse:
+$$\delta_L(\rho) = \delta_c(1 - \rho^{-1/\delta_c})$$
+
+This is monotonic for all $\rho > 0$, correctly maps $\rho \to 0$ to $\delta_L \to -\infty$ (void), and $\rho \to \infty$ to $\delta_L \to \delta_c$ (collapse). No divergence, no negative density. The rate function $\Psi(\rho) = \delta_L(\rho)^2/2$ is well-defined for all $\rho > 0$.
+</div>
+
+<h3>16.3 Practical Accuracy</h3>
+
+<p>Uhlemann+ (2016) compared the LDP prediction against $N$-body simulations (Millennium simulation) for the PDF of $\rho$ smoothed in spheres of radius $R = 10$–$30\,h^{-1}$Mpc at $z = 0$–$2$:</p>
+
+<ul>
+<li>At $R = 15\,h^{-1}$Mpc ($\sigma_L \approx 0.3$): <strong>sub-percent accuracy</strong> for $0.3 < \rho < 3$.</li>
+<li>At $R = 10\,h^{-1}$Mpc ($\sigma_L \approx 0.5$): <strong>$\sim 5\%$ accuracy</strong> for $0.1 < \rho < 10$.</li>
+<li>The log-density variable $A = \ln\rho$ gives even better accuracy because its rate function is closer to quadratic.</li>
+</ul>
+
+<p>This is remarkable: a first-principles prediction of the full nonlinear PDF, with no free parameters and no simulations, accurate at the percent level on mildly nonlinear scales.</p>
+
+<h3>16.4 Extensions to the Deep Nonlinear Regime</h3>
+
+<p>Several extensions push the LDP deeper into the nonlinear regime:</p>
+
+<ol>
+<li><strong>Cylindrical collapse</strong> (Valageas 2002): For line-of-sight projected fields (weak lensing convergence), the mapping is cylindrical rather than spherical. The rate function changes but the LDP structure is identical.</li>
+<li><strong>Multi-cell statistics</strong> (Bernardeau+ 2014; Codis+ 2016): The joint PDF $P(\rho_1, \rho_2)$ of densities in two concentric cells uses the multi-dimensional contraction principle with the initial cross-correlation.</li>
+<li><strong>Modified gravity</strong> (Cataneo+ 2022): The spherical collapse mapping changes for $f(R)$ gravity or DGP, and the LDP prediction tracks the N-body results at the same level of accuracy.</li>
+<li><strong>Weak lensing convergence</strong> (Barthelemy+ 2020): The LDP predicts the convergence PDF via the Born approximation + cylindrical collapse, enabling cosmological constraints from the 1-point PDF alone.</li>
+</ol>
+
+<h3>16.5 Connection to Your Paper</h3>
+
+<p>The LDP rate function $\Psi(\rho)$ is the natural "energy" in the maximum-entropy generative model of the covariance paper:</p>
+
+$$p_{\rm ME}(\kappa) = \frac{1}{Z}\exp\left(-\sum_j \lambda_j S_j[\kappa]\right)$$
+
+<p>When the constraints $S_j$ are chosen to match the density PDF (or equivalently, the rate function), the generative model reproduces the correct non-Gaussian statistics by construction. The scattering transform statistics $S_j$ capture the multi-scale structure of $\Psi(\rho)$ — the anharmonic corrections beyond the Gaussian (quadratic) approximation.</p>
+
+<div class="page-nav"><button onclick="goPage(13)">&larr; Previous</button><span class="page-info"></span><button onclick="goPage(15)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-15">
+<h2 id="ch17">17. Summary</h2>
+
+<p>The three frameworks — frequentist statistics, Bayesian inference, and statistical mechanics — are mathematical siblings. Their shared DNA is the entropy functional $H[p] = -\sum p_i \ln p_i$ and its Legendre transforms. The key correspondences are:</p>
+
+<ol>
+<li><strong>Fisher information = susceptibility = posterior curvature:</strong> The same identity expressed as the Cramér-Rao bound (frequentist), the fluctuation-dissipation theorem (stat mech), and the Laplace approximation (Bayesian).</li>
+<li><strong>Free energy = negative log-evidence = cumulant generating function:</strong> The same normalisation constant that determines thermodynamics, model comparison, and large-deviation probabilities.</li>
+<li><strong>Phase transition = model selection = hypothesis testing:</strong> Sharp changes in the preferred description as data accumulate, controlled by free energy differences = Bayes factors = KL divergences.</li>
+<li><strong>Maximum entropy = Boltzmann distribution = exponential family:</strong> The least biased distribution consistent with constraints, unifying Jaynes' principle with the canonical ensemble and sufficiency in mathematical statistics.</li>
+<li><strong>Thermodynamic limit = Bernstein-von Mises = large deviation principle:</strong> All three frameworks agree in the limit of large data/large systems, where the posterior concentrates, the rate function determines fluctuations, and ensembles become equivalent.</li>
+</ol>
+
+<p>For the cosmologist, these connections are not merely aesthetic. The covariance problem, data compression, generative modelling, and simulation-based inference all sit at the intersection of the three pillars. Understanding the shared mathematical structure allows us to import powerful tools from one framework into another — rate functions from large deviations for covariance validation, maximum-entropy models from stat mech for field generation, and variational inference from Bayesian statistics for scalable posteriors.</p>
+
+<div class="page-nav"><button onclick="goPage(10)">&larr; Previous</button><span class="page-info">Page 17 of 22</span><button onclick="goPage(16)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-16">
+<h2 id="appA">Appendix A: Large Deviation Theory — From Scratch</h2>
+
+<h3>A.1 Motivation: Why Large Deviations?</h3>
+
+<p>The <strong>law of large numbers</strong> tells us that the sample mean $\bar X_n = \frac{1}{n}\sum_{i=1}^n X_i$ converges to $\mu = \mathbb{E}[X]$ as $n \to \infty$. The <strong>central limit theorem</strong> tells us that the fluctuations around $\mu$ are Gaussian: $\sqrt{n}(\bar X_n - \mu) \to \mathcal{N}(0, \sigma^2)$.</p>
+
+<p>But what about <em>large</em> deviations — events where $\bar X_n$ is far from $\mu$? The CLT says these are exponentially rare, but doesn't tell us <em>how</em> exponentially rare. <strong>Large deviation theory</strong> fills this gap:</p>
+
+$$P(\bar X_n \approx x) \asymp e^{-n I(x)}$$
+
+<p>where $I(x) \geq 0$ is the <strong>rate function</strong> and $I(\mu) = 0$. The symbol $\asymp$ means "to leading exponential order" (i.e., $\frac{1}{n}\ln P(\bar X_n \approx x) \to -I(x)$).</p>
+
+<div class="remark">
+Large deviations are the bridge between frequentist statistics and statistical mechanics. The rate function $I(x)$ is the entropy (stat mech), the KL divergence (information theory), and the error exponent (hypothesis testing) — all at once. It is arguably the most underappreciated tool in cosmological statistics.
+</div>
+
+<h3>A.2 A Simple Example: Coin Flips</h3>
+
+<div class="example">
+<strong>Example A.1.</strong> Flip a fair coin $n$ times. Let $\bar X_n = k/n$ be the fraction of heads. What is $P(\bar X_n = p)$ for $p \neq 1/2$?
+
+Exactly:
+$$P(\bar X_n = p) = \binom{n}{np}\left(\frac{1}{2}\right)^n$$
+
+Using Stirling's approximation $\ln n! \approx n\ln n - n$:
+$$\frac{1}{n}\ln P(\bar X_n = p) \approx -p\ln(2p) - (1-p)\ln(2(1-p))$$
+$$= -\left[p\ln\frac{p}{1/2} + (1-p)\ln\frac{1-p}{1/2}\right] = -D_{\rm KL}\left(p\,\big\|\,\tfrac{1}{2}\right)$$
+
+So $P(\bar X_n \approx p) \asymp e^{-n\,D_{\rm KL}(p\|1/2)}$. The rate function is the KL divergence from the true distribution to the observed empirical distribution.
+
+For $p = 0.6$: $I(0.6) = 0.6\ln 1.2 + 0.4\ln 0.8 = 0.0204$. So $P(\bar X_{100} \approx 0.6) \sim e^{-100 \times 0.0204} = e^{-2.04} \approx 0.13$.
+</div>
+
+<h3>A.3 The Cramér Transform</h3>
+
+<p>For i.i.d. random variables $X_1, X_2, \ldots$ with moment generating function $M(t) = \mathbb{E}[e^{tX}]$, define the <strong>cumulant generating function</strong> (or log-MGF):</p>
+
+$$\Lambda(t) = \ln M(t) = \ln \mathbb{E}[e^{tX}]$$
+
+<p>The <strong>rate function</strong> is the Legendre-Fenchel transform of $\Lambda$:</p>
+
+<div class="definition">
+<strong>Definition (Rate function via Cramér transform).</strong>
+$$I(x) = \sup_{t \in \mathbb{R}}\left[tx - \Lambda(t)\right]$$
+This is the Legendre transform. If $\Lambda$ is differentiable, the supremum is attained at $t^*(x)$ where $\Lambda'(t^*) = x$, giving:
+$$I(x) = t^*(x)\cdot x - \Lambda(t^*(x))$$
+</div>
+
+<div class="derivation">
+<strong>Derivation for the Gaussian.</strong> Let $X \sim \mathcal{N}(\mu, \sigma^2)$.
+$$M(t) = e^{\mu t + \sigma^2 t^2/2}, \qquad \Lambda(t) = \mu t + \frac{\sigma^2 t^2}{2}$$
+$$I(x) = \sup_t\left[tx - \mu t - \frac{\sigma^2 t^2}{2}\right]$$
+Differentiate: $x - \mu - \sigma^2 t = 0 \Rightarrow t^* = (x-\mu)/\sigma^2$. Substituting:
+$$I(x) = \frac{(x-\mu)^2}{2\sigma^2}$$
+
+This is a parabola — the rate function is quadratic around $\mu$. Deviations of $\bar X_n$ from $\mu$ decay as $e^{-n(x-\mu)^2/(2\sigma^2)}$, which is exactly the Gaussian tail. For the sample mean, $\sigma^2$ is replaced by $\sigma^2/n$, recovering the CLT. $\square$
+
+The quadratic rate function is the <strong>harmonic approximation</strong> in stat mech — the Gaussian fluctuation regime around equilibrium.
+</div>
+
+<h3>A.4 Properties of the Rate Function</h3>
+
+<div class="theorem">
+<strong>Properties.</strong> If $\Lambda(t)$ is finite in a neighbourhood of $t=0$:
+<ol>
+<li>$I(x) \geq 0$ for all $x$ (non-negative — it's an "entropy")</li>
+<li>$I(\mu) = 0$ where $\mu = \mathbb{E}[X] = \Lambda'(0)$ (minimum at the mean)</li>
+<li>$I''(\mu) = 1/\sigma^2 = 1/\Lambda''(0)$ (curvature = inverse variance = Fisher information)</li>
+<li>$I(x)$ is convex (since it's a Legendre transform of a convex function)</li>
+<li>Near $\mu$: $I(x) \approx \frac{(x-\mu)^2}{2\sigma^2}$ — Gaussian regime (CLT)</li>
+</ol>
+</div>
+
+<p>Property 3 is the connection to the Cramér-Rao bound: the curvature of the rate function at the minimum is the Fisher information. Deviations from the CLT (non-Gaussian tails) correspond to anharmonic corrections in stat mech — higher-order terms in $I(x)$ beyond the quadratic.</p>
+
+<div class="page-nav"><button onclick="goPage(15)">&larr; Previous</button><span class="page-info">Page 18 of 22</span><button onclick="goPage(17)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-17">
+<h2 id="appB">Appendix B: Sanov's Theorem — The Master Large Deviation Result</h2>
+
+<h3>B.1 Statement</h3>
+
+<p>While Cramér's theorem (Appendix C) describes large deviations of sample means, <strong>Sanov's theorem</strong> is more general: it describes large deviations of the entire <em>empirical distribution</em>.</p>
+
+<div class="definition">
+<strong>Definition (Empirical distribution).</strong> Given i.i.d. samples $X_1, \ldots, X_n$ from distribution $P$, the empirical distribution is:
+$$\hat P_n(A) = \frac{1}{n}\sum_{i=1}^n \mathbf{1}_{X_i \in A}$$
+It is a random probability distribution — a point in the space of all probability distributions.
+</div>
+
+<div class="theorem">
+<strong>Sanov's Theorem.</strong> Let $X_1, \ldots, X_n$ be i.i.d. with distribution $P$ on a finite alphabet $\mathcal{X}$. For any set $\Gamma$ of probability distributions on $\mathcal{X}$:
+$$P(\hat P_n \in \Gamma) \asymp e^{-n \inf_{Q \in \Gamma} D_{\rm KL}(Q\|P)}$$
+where $D_{\rm KL}(Q\|P) = \sum_{x} Q(x)\ln\frac{Q(x)}{P(x)}$ is the KL divergence.
+</div>
+
+<p>In words: the probability that the empirical distribution looks like $Q$ (instead of the true $P$) decays exponentially with rate equal to the KL divergence from $Q$ to $P$.</p>
+
+<h3>B.2 Proof Sketch</h3>
+
+<div class="derivation">
+<strong>Proof (finite alphabet).</strong> Let $|\mathcal{X}| = m$. The empirical distribution $\hat P_n$ assigns probability $n_x/n$ to each symbol $x$, where $n_x$ is the count of $x$ in the sample. By the multinomial:
+
+$$P(\hat P_n = Q) = \frac{n!}{\prod_x (nQ(x))!}\prod_x P(x)^{nQ(x)}$$
+
+Using Stirling: $\ln n! \approx n\ln n - n$:
+$$\frac{1}{n}\ln P(\hat P_n = Q) \approx -\sum_x Q(x)\ln\frac{Q(x)}{P(x)} + O\left(\frac{m\ln n}{n}\right)$$
+$$= -D_{\rm KL}(Q\|P) + o(1)$$
+
+The $O(m\ln n/n)$ term comes from the multinomial coefficient (the "entropy of the type") and vanishes as $n \to \infty$. $\square$
+</div>
+
+<h3>B.3 Connection to Statistical Mechanics</h3>
+
+<p>Sanov's theorem says that the "cost" of seeing an atypical empirical distribution $Q$ instead of the true $P$ is exactly $D_{\rm KL}(Q\|P)$. This is the <strong>relative entropy</strong> — the same quantity that appears as:</p>
+
+<ul>
+<li><strong>Stat mech:</strong> The free energy difference between the state $Q$ and the equilibrium state $P$: $\Delta F = k_BT\,D_{\rm KL}(Q\|P)$.</li>
+<li><strong>Bayesian:</strong> The information gained by updating from prior $P$ to posterior $Q$: the "Bayesian surprise."</li>
+<li><strong>Frequentist:</strong> The error exponent for confusing $Q$ with $P$ in hypothesis testing (Stein's lemma).</li>
+</ul>
+
+<div class="remark">
+Sanov's theorem is the <strong>second law of thermodynamics</strong> in disguise. The KL divergence $D_{\rm KL}(Q\|P) \geq 0$ with equality iff $Q = P$ says that the equilibrium distribution $P$ is the unique minimum of the free energy — any departure costs entropy. The rate $e^{-nD_{\rm KL}}$ is the Boltzmann factor for a system of $n$ particles.
+</div>
+
+<div class="page-nav"><button onclick="goPage(16)">&larr; Previous</button><span class="page-info">Page 19 of 22</span><button onclick="goPage(18)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-18">
+<h2 id="appC">Appendix C: Cramér's Theorem</h2>
+
+<h3>C.1 Statement</h3>
+
+<div class="theorem">
+<strong>Cramér's Theorem.</strong> Let $X_1, X_2, \ldots$ be i.i.d. with cumulant generating function $\Lambda(t) = \ln\mathbb{E}[e^{tX}] < \infty$ for all $t$ in a neighbourhood of zero. Then for $\bar X_n = \frac{1}{n}\sum_{i=1}^n X_i$:
+
+<strong>Upper bound:</strong> For any closed set $F$:
+$$\limsup_{n\to\infty}\frac{1}{n}\ln P(\bar X_n \in F) \leq -\inf_{x \in F} I(x)$$
+
+<strong>Lower bound:</strong> For any open set $G$:
+$$\liminf_{n\to\infty}\frac{1}{n}\ln P(\bar X_n \in G) \geq -\inf_{x \in G} I(x)$$
+
+where $I(x) = \sup_t[tx - \Lambda(t)]$ is the Legendre-Fenchel transform.
+</div>
+
+<h3>C.2 Full Proof</h3>
+
+<div class="derivation">
+<strong>Proof of the upper bound (Chernoff method).</strong>
+
+For any $t > 0$ and $x > \mu$:
+$$P(\bar X_n \geq x) = P\left(e^{tn\bar X_n} \geq e^{tnx}\right) \leq \frac{\mathbb{E}[e^{tn\bar X_n}]}{e^{tnx}}$$
+
+by Markov's inequality. Since the $X_i$ are i.i.d.:
+$$\mathbb{E}[e^{tn\bar X_n}] = \mathbb{E}\left[e^{t\sum X_i}\right] = \prod_{i=1}^n \mathbb{E}[e^{tX_i}] = M(t)^n = e^{n\Lambda(t)}$$
+
+So:
+$$P(\bar X_n \geq x) \leq e^{n[\Lambda(t) - tx]}$$
+
+This holds for all $t > 0$, so we optimise:
+$$P(\bar X_n \geq x) \leq \inf_{t > 0} e^{n[\Lambda(t) - tx]} = e^{-n\sup_{t>0}[tx - \Lambda(t)]} = e^{-nI(x)}$$
+
+For $x < \mu$, use $t < 0$ similarly. $\square$
+</div>
+
+<div class="derivation">
+<strong>Proof of the lower bound (tilting method).</strong>
+
+This is more subtle. For each $x$, define the <strong>tilted distribution</strong>:
+$$f_{t^*}(y) = \frac{e^{t^* y}}{M(t^*)}f(y)$$
+
+where $t^* = t^*(x)$ is chosen so that $\mathbb{E}_{t^*}[X] = \Lambda'(t^*) = x$. Under this tilted measure, $\bar X_n$ concentrates around $x$ (not $\mu$). Then:
+
+$$P(\bar X_n \in (x-\epsilon, x+\epsilon)) = \mathbb{E}\left[\mathbf{1}_{\bar X_n \in (x-\epsilon,x+\epsilon)}\right]$$
+$$= \mathbb{E}_{t^*}\left[\frac{dP}{dP_{t^*}} \mathbf{1}_{\bar X_n \in (x-\epsilon,x+\epsilon)}\right]$$
+
+The likelihood ratio is:
+$$\frac{dP}{dP_{t^*}} = \prod_{i=1}^n \frac{f(X_i)}{f_{t^*}(X_i)} = e^{-t^*\sum X_i + n\ln M(t^*)} = e^{-n[t^*\bar X_n - \Lambda(t^*)]}$$
+
+For $\bar X_n \approx x$: $\frac{dP}{dP_{t^*}} \approx e^{-n[t^*x - \Lambda(t^*)]} = e^{-nI(x)}$.
+
+Since $P_{t^*}(\bar X_n \in (x-\epsilon,x+\epsilon)) \to 1$ as $n\to\infty$ (by LLN under the tilted measure):
+$$P(\bar X_n \in (x-\epsilon,x+\epsilon)) \geq e^{-nI(x)} \cdot P_{t^*}(\bar X_n \in (x-\epsilon,x+\epsilon)) \cdot (1+o(1))$$
+$$\Rightarrow \liminf \frac{1}{n}\ln P(\bar X_n \in (x-\epsilon,x+\epsilon)) \geq -I(x) \quad\square$$
+</div>
+
+<div class="remark">
+The <strong>tilting method</strong> is precisely a <strong>change of ensemble</strong> in stat mech. The tilted distribution $f_{t^*}$ is the canonical ensemble at "temperature" $1/t^*$, chosen so that the "equilibrium energy" matches the target value $x$. The likelihood ratio $dP/dP_{t^*}$ is the Boltzmann weight. This is why large deviation theory <em>is</em> statistical mechanics.
+</div>
+
+<div class="page-nav"><button onclick="goPage(17)">&larr; Previous</button><span class="page-info">Page 20 of 22</span><button onclick="goPage(19)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-19">
+<h2 id="appD">Appendix D: Varadhan's Lemma</h2>
+
+<h3>D.1 Statement</h3>
+
+<p>Varadhan's lemma is the large-deviation analogue of the Laplace method for integrals. It evaluates expectations of the form $\mathbb{E}[e^{n\phi(\bar X_n)}]$ to leading exponential order.</p>
+
+<div class="theorem">
+<strong>Varadhan's Lemma.</strong> If $\bar X_n$ satisfies a large deviation principle with rate function $I(x)$, and $\phi$ is a continuous function with suitable growth conditions, then:
+$$\lim_{n\to\infty}\frac{1}{n}\ln\mathbb{E}\left[e^{n\phi(\bar X_n)}\right] = \sup_x\left[\phi(x) - I(x)\right]$$
+</div>
+
+<h3>D.2 Interpretation</h3>
+
+<p>This is the <strong>saddle-point approximation</strong> (stat mech), the <strong>Laplace method</strong> (asymptotics), and the <strong>variational principle</strong> (Bayesian) — all in one formula.</p>
+
+<ul>
+<li><strong>Stat mech:</strong> $\phi(x) = -\beta E(x)$, $I(x) = $ entropy. Varadhan says $\ln Z = n\sup_x[-\beta E(x) - I(x)]$ — the free energy is determined by the state that minimises $\beta E + I$, i.e., balances energy against entropy.</li>
+<li><strong>Bayesian:</strong> $\phi(\theta) = \ell(\theta)/n$ (log-likelihood per datum), $I(\theta) = -\ln\pi(\theta)/n$ (prior). Varadhan says $\ln\mathcal{Z} \approx n\sup_\theta[\ell(\theta)/n + \ln\pi(\theta)/n]$ — the evidence is dominated by the MAP estimate.</li>
+<li><strong>Frequentist:</strong> Applied to the moment generating function: $\Lambda(t) = \sup_x[tx - I(x)]$ — recovering the Legendre duality.</li>
+</ul>
+
+<h3>D.3 Proof Sketch</h3>
+
+<div class="derivation">
+<strong>Upper bound:</strong> For any $\epsilon > 0$, partition the range of $\bar X_n$ into intervals $[x_k, x_{k+1})$:
+$$\mathbb{E}[e^{n\phi(\bar X_n)}] \leq \sum_k e^{n(\phi(x_k)+\epsilon)} P(\bar X_n \in [x_k, x_{k+1}))$$
+$$\leq \sum_k e^{n[\phi(x_k)+\epsilon - I(x_k) + \epsilon]} \leq C \cdot e^{n[\sup_x(\phi(x)-I(x)) + 2\epsilon]}$$
+
+<strong>Lower bound:</strong> Let $x^*$ achieve the supremum. Then:
+$$\mathbb{E}[e^{n\phi(\bar X_n)}] \geq e^{n(\phi(x^*)-\epsilon)} P(\bar X_n \in (x^*-\delta, x^*+\delta))$$
+$$\geq e^{n[\phi(x^*)-\epsilon - I(x^*) - \epsilon]}$$
+
+Sending $\epsilon \to 0$: $\frac{1}{n}\ln\mathbb{E}[e^{n\phi}] \to \sup_x[\phi(x) - I(x)]$. $\square$
+</div>
+
+<div class="page-nav"><button onclick="goPage(18)">&larr; Previous</button><span class="page-info">Page 21 of 22</span><button onclick="goPage(20)">Next &rarr;</button></div>
+</div>
+
+<div class="page" id="page-20">
+<h2 id="appE">Appendix E: Rate Functions in Practice</h2>
+
+<h3>E.1 Catalogue of Rate Functions</h3>
+
+<div class="example">
+<strong>Gaussian</strong> $X \sim \mathcal{N}(\mu, \sigma^2)$:
+$$\Lambda(t) = \mu t + \frac{\sigma^2 t^2}{2}, \qquad I(x) = \frac{(x-\mu)^2}{2\sigma^2}$$
+Quadratic — the CLT regime.
+</div>
+
+<div class="example">
+<strong>Bernoulli</strong> $X \sim \text{Bern}(p)$:
+$$\Lambda(t) = \ln(1-p+pe^t), \qquad I(x) = x\ln\frac{x}{p} + (1-x)\ln\frac{1-x}{1-p}$$
+The KL divergence between $\text{Bern}(x)$ and $\text{Bern}(p)$. This is the entropy difference in the Ising model.
+</div>
+
+<div class="example">
+<strong>Exponential</strong> $X \sim \text{Exp}(\lambda)$:
+$$\Lambda(t) = -\ln(1-t/\lambda) \quad (t < \lambda), \qquad I(x) = \lambda x - 1 - \ln(\lambda x)$$
+Non-quadratic tails — deviations are asymmetric.
+</div>
+
+<div class="example">
+<strong>Poisson</strong> $X \sim \text{Poi}(\mu)$:
+$$\Lambda(t) = \mu(e^t - 1), \qquad I(x) = x\ln\frac{x}{\mu} - x + \mu$$
+Used in photon counting statistics and shot noise analysis.
+</div>
+
+<h3>E.2 Application to Cosmology: Covariance Matrix Estimation</h3>
+
+<p>For a sample covariance matrix $\hat{\mathbf{C}}$ estimated from $N_s$ simulations of an $n$-dimensional data vector, the Wishart distribution gives:</p>
+
+$$P(\hat{\mathbf{C}} \in \Gamma) \asymp e^{-N_s \cdot I_W(\hat{\mathbf{C}})}$$
+
+<p>where the matrix rate function is:</p>
+
+$$I_W(\hat{\mathbf{C}}) = \frac{1}{2}\left[\mathrm{Tr}(\mathbf{C}^{-1}\hat{\mathbf{C}}) - \ln\det(\mathbf{C}^{-1}\hat{\mathbf{C}}) - n\right]$$
+
+<p>This is the matrix KL divergence. The Hartlap correction, the Dodelson-Schneider effect, and the Sellentin-Heavens likelihood correction are all consequences of this rate function:</p>
+
+<ul>
+<li>The <strong>Hartlap factor</strong> $(N_s - n - 2)/(N_s - 1)$ corrects the bias of $\hat{\mathbf{C}}^{-1}$ — it comes from the asymmetry of $I_W$ around the minimum.</li>
+<li>The <strong>Dodelson-Schneider inflation</strong> comes from the curvature of $I_W$ propagating through to parameter errors.</li>
+<li>The <strong>Sellentin-Heavens</strong> Student-$t$ correction marginalises over $\hat{\mathbf{C}}$ using the Wishart prior — this is the Bayesian treatment of the same large-deviation problem.</li>
+</ul>
+
+<h3>E.3 Rate Function for the Fisher Matrix</h3>
+
+<p>The Fisher matrix $\hat{\mathbf{F}}$ estimated from $N_s$ simulations fluctuates. Its rate function determines how likely we are to get a spuriously tight (or loose) FoM:</p>
+
+$$P\left(\frac{\mathrm{FoM}(\hat{\mathbf{F}})}{\mathrm{FoM}(\mathbf{F}_{\rm true})} \approx r\right) \asymp e^{-N_s \cdot I_F(r)}$$
+
+<p>where $I_F(r)$ can be computed from the Wishart distribution of $\hat{\mathbf{C}}$. This is exactly the phenomenon observed in the covariance paper: at $N_{\rm train} = 100$ the FoM is overestimated by a factor $\sim 1.7$ because $I_F(1.7)$ is small enough that such fluctuations are common with only 100 samples of a 63-dimensional vector.</p>
+
+<canvas id="canvasRate" width="700" height="300"></canvas>
+<div class="canvas-controls">
+<button onclick="updateRate('gaussian')" class="active">Gaussian</button>
+<button onclick="updateRate('bernoulli')">Bernoulli</button>
+<button onclick="updateRate('exponential')">Exponential</button>
+<button onclick="updateRate('poisson')">Poisson</button>
+</div>
+<script>
+function updateRate(dist) {
+    const c = document.getElementById('canvasRate');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    document.querySelectorAll('#canvasRate ~ .canvas-controls button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const mx = 60, mw = 280, my = 30, mh = 230;
+    const rx = 390, rw = 280;
+
+    // Params
+    let xmin, xmax, mu, Lambda, I_fn, title;
+    if(dist === 'gaussian'){
+        mu = 0; const sig = 1;
+        xmin = -3; xmax = 3;
+        Lambda = t => t*t/2;
+        I_fn = x => x*x/2;
+        title = 'Gaussian: μ=0, σ=1';
+    } else if(dist === 'bernoulli'){
+        const p = 0.3; mu = p;
+        xmin = 0.01; xmax = 0.99;
+        Lambda = t => Math.log(1-p+p*Math.exp(t));
+        I_fn = x => (x>0&&x<1) ? x*Math.log(x/p)+(1-x)*Math.log((1-x)/(1-p)) : 10;
+        title = 'Bernoulli: p=0.3';
+    } else if(dist === 'exponential'){
+        const lam = 1; mu = 1;
+        xmin = 0.1; xmax = 5;
+        Lambda = t => (t<lam) ? -Math.log(1-t/lam) : 10;
+        I_fn = x => (x>0) ? lam*x - 1 - Math.log(lam*x) : 10;
+        title = 'Exponential: λ=1';
+    } else {
+        const mu0 = 3; mu = mu0;
+        xmin = 0.1; xmax = 10;
+        Lambda = t => mu0*(Math.exp(t)-1);
+        I_fn = x => (x>0) ? x*Math.log(x/mu0)-x+mu0 : 10;
+        title = 'Poisson: μ=3';
+    }
+
+    ctx.fillStyle = '#1a5276';
+    ctx.font = 'bold 13px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, W/2, 20);
+
+    // Left: Lambda(t)
+    const tmin = -3, tmax = 3;
+    let maxL = 0;
+    for(let i=0;i<=100;i++){
+        const t = tmin+(tmax-tmin)*i/100;
+        const L = Lambda(t);
+        if(isFinite(L) && L < 20) maxL = Math.max(maxL, Math.abs(L));
+    }
+    maxL = Math.max(maxL, 1);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(mx, my+mh); ctx.lineTo(mx+mw, my+mh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, my+mh); ctx.stroke();
+
+    ctx.fillStyle = '#8e44ad'; ctx.font = 'bold 11px Georgia';
+    ctx.fillText('Λ(t) = ln E[e^tX]', mx+mw/2, my+mh+30);
+    ctx.fillText('t', mx+mw/2, my+mh+15);
+
+    ctx.strokeStyle = '#8e44ad'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i=0;i<=200;i++){
+        const t = tmin+(tmax-tmin)*i/200;
+        const L = Lambda(t);
+        if(!isFinite(L) || L > 20) continue;
+        const px = mx + mw*(t-tmin)/(tmax-tmin);
+        const py = my + mh*(1 - (L+maxL)/(2*maxL)*0.85) ;
+        i===0 || !isFinite(Lambda(tmin+(tmax-tmin)*(i-1)/200)) ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Right: I(x)
+    let maxI = 0;
+    for(let i=0;i<=100;i++){
+        const x = xmin+(xmax-xmin)*i/100;
+        const Iv = I_fn(x);
+        if(isFinite(Iv) && Iv < 10) maxI = Math.max(maxI, Iv);
+    }
+    maxI = Math.max(maxI, 0.5);
+
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, my+mh); ctx.lineTo(rx+rw, my+mh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, my); ctx.lineTo(rx, my+mh); ctx.stroke();
+
+    ctx.fillStyle = '#c0392b'; ctx.font = 'bold 11px Georgia';
+    ctx.fillText('I(x) = sup_t[tx - Λ(t)]', rx+rw/2, my+mh+30);
+    ctx.fillText('x', rx+rw/2, my+mh+15);
+
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for(let i=0;i<=200;i++){
+        const x = xmin+(xmax-xmin)*i/200;
+        const Iv = I_fn(x);
+        if(!isFinite(Iv) || Iv > maxI*1.1){ started = false; continue; }
+        const px = rx + rw*(x-xmin)/(xmax-xmin);
+        const py = my + mh*(1 - Iv/maxI*0.85);
+        !started ? (ctx.moveTo(px,py), started=true) : ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // Mark minimum at mu
+    if(mu >= xmin && mu <= xmax){
+        const px = rx + rw*(mu-xmin)/(xmax-xmin);
+        ctx.fillStyle = '#c0392b';
+        ctx.beginPath(); ctx.arc(px, my+mh, 5, 0, 2*Math.PI); ctx.fill();
+        ctx.font = '10px Georgia';
+        ctx.fillText('μ='+mu.toFixed(1), px, my+mh+45);
+    }
+
+    // Arrow between
+    ctx.strokeStyle = '#666'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mx+mw+10, my+mh/2); ctx.lineTo(rx-10, my+mh/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx-15, my+mh/2-4); ctx.lineTo(rx-10, my+mh/2); ctx.lineTo(rx-15, my+mh/2+4); ctx.fill();
+    ctx.fillStyle = '#666'; ctx.font = 'italic 10px Georgia';
+    ctx.fillText('Legendre', (mx+mw+rx)/2, my+mh/2-8);
+    ctx.fillText('transform', (mx+mw+rx)/2, my+mh/2+14);
+}
+updateRate('gaussian');
+</script>
+
+<p class="footnote"><strong>Figure:</strong> The cumulant generating function $\Lambda(t)$ (left, purple) and its Legendre transform, the rate function $I(x)$ (right, red), for four common distributions. The rate function is always non-negative, convex, and zero at the mean. Its curvature at the minimum equals the inverse variance = the Fisher information. Select different distributions to see how non-Gaussian tails produce asymmetric rate functions.</p>
+
+<div class="page-nav"><button onclick="goPage(19)">&larr; Previous</button><span class="page-info">Page 22 of 22</span><button disabled>Next &rarr;</button></div>
+
+<hr style="margin: 40px 0;">
+<p style="text-align: center; color: #888; font-style: italic;">
+&copy; 2027 D. Munshi. These lecture notes accompany the paper "From MOPED to Generative AI" (Munshi 2027).<br>
+Last updated: December 2026.
+</p>
+</div>
+
+</div>
+
+<div id="fixed-nav">
+<button id="btn-prev" onclick="goPrev()">&larr; Previous</button>
+<span class="page-info" id="page-counter">Page 1 of 17</span>
+<button id="btn-next" onclick="goNext()">Next &rarr;</button>
+</div>
+
+<script>
+const totalPages = 22;
+const titles = ['1. Introduction','2. Frequentist','3. Bayesian','4. Stat Mech','5. Dictionary','6. Fisher=Susceptibility','7. Free Energy','8. Phase Transitions','9. Max Entropy','10. Worked Examples','11. Cosmology','12. LDP Cosmology','13. 2D Visualisation','14. Finance+Weather','15. Nonlinear Regime','16. Summary','A. Large Deviations','B. Sanov','C. Cramér','D. Varadhan','E. Rate Functions','F. Code'];
+const navLinks = document.querySelectorAll('nav a');
+let currentPage = 0;
+
+function goPage(n) {
+    if (n < 0 || n >= totalPages) return;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + n);
+    if (target) {
+        target.classList.add('active');
+        currentPage = n;
+        window.scrollTo(0, 0);
+        // Update nav
+        navLinks.forEach((a, i) => a.classList.toggle('active-nav', i === n));
+        // Update fixed bar
+        document.getElementById('page-counter').textContent = titles[n] + '  (' + (n+1) + '/' + totalPages + ')';
+        document.getElementById('btn-prev').disabled = (n === 0);
+        document.getElementById('btn-next').disabled = (n === totalPages - 1);
+        // MathJax
+        if (window.MathJax && MathJax.typesetPromise) {
+            MathJax.typesetPromise([target]).catch(function(){});
+        }
+    }
+}
+function goNext() { goPage(currentPage + 1); }
+function goPrev() { goPage(currentPage - 1); }
+
+// Nav links
+navLinks.forEach((a, i) => {
+    a.addEventListener('click', function(e) { e.preventDefault(); goPage(i); });
+});
+
+// Keyboard
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') goNext();
+    if (e.key === 'ArrowLeft') goPrev();
+});
+
+// Init
+navLinks[0].classList.add('active-nav');
+document.getElementById('btn-prev').disabled = true;
+</script>
+</body>
+</html>
